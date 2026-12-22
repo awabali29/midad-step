@@ -905,7 +905,7 @@ window.addEventListener('unhandledrejection', e => { alert('PROMISE: ' + e.reaso
     resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — جاري حفظ المحاولة...`;
   }
 
-  try {
+  try {   
     const sb = window.supabaseClient || window.sb || window.supabase || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
 let email = state?.user?.email || state?.userEmail || localStorage.getItem('midad_user_email') || '';
 
