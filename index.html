@@ -907,7 +907,8 @@ window.addEventListener('unhandledrejection', e => { alert('PROMISE: ' + e.reaso
 
   try {   
     const sb = window.supabaseClient || window.sb || window.supabase || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
-let email = state?.user?.email || state?.userEmail || localStorage.getItem('midad_user_email') || '';
+let email = state?.user?.email || state?.userEmail || window.userEmail || localStorage.getItem('midad_user_email') || localStorage.getItem('user_email') || localStorage.getItem('email') || '';
+
 
 
 
@@ -917,6 +918,10 @@ let email = state?.user?.email || state?.userEmail || localStorage.getItem('mida
         email = sessionData.session.user.email;
       }
     }
+if (!email && sb?.auth?.getUser) {
+  const { data: userData } = await sb.auth.getUser();
+  email = userData?.user?.email || '';
+}
 
     if (sb && email) {
       const { error } = await sb
