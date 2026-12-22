@@ -906,7 +906,8 @@ window.addEventListener('unhandledrejection', e => { alert('PROMISE: ' + e.reaso
   }
 
   try {   
-    const sb = window.supabaseClient || window.sb || window.supabase || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+    const sb = [window.supabaseClient, window.sb, window._supabase, typeof supabaseClient !== 'undefined' ? supabaseClient : null, window.supabase].find(c => c && typeof c.from === 'function');
+
 let email = state?.user?.email || state?.userEmail || window.userEmail || localStorage.getItem('midad_user_email') || localStorage.getItem('user_email') || localStorage.getItem('email') || '';
 
 
