@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-main: #09090b;
@@ -24,14 +25,9 @@
       --success-bg: rgba(34, 197, 94, 0.14);
       --danger: #ef4444;
       --danger-bg: rgba(239, 68, 68, 0.14);
-      --warning: #f59e0b;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Tajawal', 'Inter', system-ui, sans-serif;
@@ -44,13 +40,59 @@
       line-height: 1.6;
     }
 
-    .en {
-      font-family: 'Inter', 'Tajawal', sans-serif;
-      direction: ltr;
-      text-align: left;
+    .en { font-family: 'Inter', 'Tajawal', sans-serif; direction: ltr; text-align: left; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      margin-bottom: 0.85rem;
     }
 
-    /* Header & Navbar */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.7rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(147, 51, 234, 0.32);
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border-subtle); }
+    .btn-secondary:hover { border-color: var(--border-strong); background: #221d33; }
+    .btn-sm { padding: 0.42rem 0.75rem; font-size: 0.84rem; border-radius: 9px; }
+
+    .muted { color: var(--text-muted); font-size: 0.94rem; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 1.35rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -71,13 +113,7 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      text-decoration: none;
-      color: var(--text-main);
-    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--text-main); }
 
     .brand-logo {
       width: 38px;
@@ -91,23 +127,10 @@
       box-shadow: 0 0 20px var(--purple-glow);
     }
 
-    .brand-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
+    .brand-title { font-size: 1.2rem; font-weight: 800; }
+    .brand-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: -2px; }
 
-    .brand-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: -2px;
-    }
-
-    nav {
-      display: flex;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
+    nav { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
 
     .nav-btn {
       background: transparent;
@@ -122,942 +145,15 @@
       transition: all 0.2s ease;
     }
 
-    .nav-btn:hover {
-      color: var(--text-main);
-      background: rgba(168, 85, 247, 0.1);
-    }
-
+    .nav-btn:hover { color: var(--text-main); background: rgba(168, 85, 247, 0.1); }
     .nav-btn.active {
       color: #fff;
       background: rgba(168, 85, 247, 0.2);
       border-color: var(--border-strong);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.16);
     }
 
-    /* Main Layout */
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 1.75rem 1.25rem 3.5rem;
-    }
-
-    .section {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards & Grids */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 1.35rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero-main {
-      background: linear-gradient(135deg, #161224 0%, #110f19 100%);
-      border: 1px solid var(--border-strong);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.28rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #e9d5ff;
-      background: rgba(168, 85, 247, 0.18);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      margin-bottom: 0.85rem;
-    }
-
-    h1 {
-      font-size: 1.95rem;
-      font-weight: 800;
-      line-height: 1.3;
-      margin-bottom: 0.65rem;
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      margin-bottom: 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    h3 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-
-    .muted {
-      color: var(--text-muted);
-      font-size: 0.94rem;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.1rem;
-    }
-
-    .stat-value {
-      font-size: 1.9rem;
-      font-weight: 800;
-      color: #e9d5ff;
-      margin: 0.2rem 0;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 10px;
-      background: #27272a;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 0.75rem;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--purple-700), var(--purple-500));
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      padding: 0.65rem 1.15rem;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(147, 51, 234, 0.3);
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border-color: var(--border-subtle);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--border-strong);
-      background: #221d33;
-    }
-
-    .btn-sm {
-      padding: 0.42rem 0.75rem;
-      font-size: 0.84rem;
-      border-radius: 9px;
-    }
-
-    /* Forms */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.1rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-      color: #e4e4e7;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 0.65rem 0.8rem;
-      border-radius: 10px;
-      background: #0d0d12;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.93rem;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--purple-500);
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
-    }
-
-    /* Schedule List */
-    .schedule-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.9rem 1rem;
-      border-radius: 13px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 0.65rem;
-      transition: border-color 0.2s;
-    }
-
-    .schedule-item.done {
-      border-color: rgba(34, 197, 94, 0.4);
-      background: rgba(34, 197, 94, 0.08);
-    }
-
-    .schedule-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-
-    .schedule-check {
-      width: 20px;
-      height: 20px;
-      margin-top: 3px;
-      accent-color: var(--purple-500);
-      cursor: pointer;
-    }
-
-    .day-pill {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0.2rem 0.6rem;
-      border-radius: 8px;
-      background: rgba(168, 85, 247, 0.18);
-      color: #e9d5ff;
-      white-space: nowrap;
-    }
-
-    /* Question Bank & TTS */
-    .tts-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      padding: 0.75rem 1rem;
-      border-radius: 12px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 1.1rem;
-    }
-
-    .q-filters {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-
-    .q-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 15px;
-      padding: 1.15rem;
-      margin-bottom: 1rem;
-    }
-
-    .q-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .q-text {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 0.85rem;
-      color: #fff;
-    }
-
-    .options {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.6rem;
-    }
-
-    .opt-btn {
-      text-align: left;
-      direction: ltr;
-      padding: 0.65rem 0.9rem;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: #0f0f15;
-      color: var(--text-main);
-      font-family: 'Inter', 'Tajawal', sans-serif;
-      font-size: 0.93rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--purple-500);
-      background: rgba(168, 85, 247, 0.12);
-    }
-
-    .opt-btn.correct {
-      border-color: var(--success);
-      background: var(--success-bg);
-      color: #bbf7d0;
-    }
-
-    .opt-btn.wrong {
-      border-color: var(--danger);
-      background: var(--danger-bg);
-      color: #fecaca;
-    }
-
-    .explanation {
-      margin-top: 0.85rem;
-      padding: 0.75rem 0.9rem;
-      border-radius: 10px;
-      background: rgba(168, 85, 247, 0.1);
-      border-right: 3px solid var(--purple-500);
-      font-size: 0.9rem;
-      color: #e4e4e7;
-      display: none;
-    }
-
-    /* Mock Timer */
-    .timer-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      padding: 0.9rem 1.1rem;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(18, 18, 24, 0.9));
-      border: 1px solid var(--border-strong);
-      margin-bottom: 1.15rem;
-    }
-
-    .timer-val {
-      font-family: 'Inter', monospace;
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: #f3e8ff;
-    }
-
-    /* Footer */
-    footer {
-      text-align: center;
-      padding: 1.5rem 1rem 2.2rem;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    @media (max-width: 860px) {
-      .hero, .grid-3, .grid-2, .options {
-        grid-template-columns: 1fr;
-      }
-      h1 {
-        font-size: 1.55rem;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="nav-container">
-      <a href="#" class="brand" onclick="switchTab('dashboard'); return false;">
-        <div class="brand-logo">م</div>
-        <div>
-          <div class="brand-title">مداد | STEP</div>
-          <div class="brand-sub">تدرّب بذكاء نحو +90</div>
-        </div>
-      </a>
-
-      <nav>
-        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">لوحة التحكم</button>
-        <button class="nav-btn" data-tab="scheduler" onclick="switchTab('scheduler')">مولّد الجدول الذكي</button>
-        <button class="nav-btn" data-tab="bank" onclick="switchTab('bank')">بنك الأسئلة</button>
-        <button class="nav-btn" data-tab="mock" onclick="switchTab('mock')">الاختبار المحاكي</button>
-        <button class="nav-btn" data-tab="lessons" onclick="switchTab('lessons')">الدروس والتجميعات</button>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <!-- 1. Dashboard -->
-    <section id="dashboard" class="section active">
-      <div class="hero">
-        <div class="card hero-main">
-          <div class="badge">✨ منصة مداد — الإصدار الجديد</div>
-          <h1>طريقك المنظّم لاجتياز اختبار STEP بدرجة عالية</h1>
-          <p class="muted" style="margin-bottom: 1.2rem;">
-            خطة يومية ذكية تُبنى تلقائياً حسب موعد اختبارك، بنك أسئلة تفاعلي مع قارئ صوتي مدمج للنصوص والخيارات، واختبار محاكي بوقت فعلي مع حفظ تقدمك محلياً.
-          </p>
-          <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="switchTab('scheduler')">أنشئ جدولك الذكي</button>
-            <button class="btn btn-secondary" onclick="switchTab('bank')">ابدأ التدريب الآن</button>
-          </div>
-        </div>
-
-        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
-          <div>
-            <h3>مهمة اليوم</h3>
-            <p id="today-task" class="muted" style="margin-top:0.35rem;">
-              لم تقم بإنشاء جدول دراسي بعد. توجه إلى «مولّد الجدول الذكي» وأدخل موعد اختبارك لتبدأ خطتك.
-            </p>
-          </div>
-          <div style="margin-top:1.25rem;">
-            <div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:700;">
-              <span>نسبة إنجاز الجدول</span>
-              <span id="dash-progress-text">0%</span>
-            </div>
-            <div class="progress-bar">
-              <div class="progress-fill" id="dash-progress-fill"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-3">
-        <div class="card">
-          <div class="muted">الأسئلة التي حللتها</div>
-          <div class="stat-value" id="stat-answered">0</div>
-          <div class="muted">إجمالي الإجابات الصحيحة: <strong id="stat-correct" style="color:#86efac;">0</strong></div>
-        </div>
-        <div class="card">
-          <div class="muted">الأيام المتبقية للاختبار</div>
-          <div class="stat-value" id="stat-days">—</div>
-          <div class="muted" id="stat-exam-date">حدد تاريخ الاختبار في مولّد الجدول</div>
-        </div>
-        <div class="card">
-          <div class="muted">آخر درجة محاكي</div>
-          <div class="stat-value" id="stat-mock">—</div>
-          <div class="muted">تُحفظ النتائج تلقائياً في متصفحك</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. AI Smart Scheduler -->
-    <section id="scheduler" class="section">
-      <div class="card" style="margin-bottom:1.25rem;">
-        <h2>🧠 مولّد الجدول الذكي</h2>
-        <p class="muted" style="margin-bottom:1.1rem;">
-          أدخل تاريخ اختبارك، عدد الساعات اليومية، والقسم الذي يحتاج تركيزاً أكبر ليتم توزيع خطتك اليومية وحفظها تلقائياً.
-        </p>
-
-        <div class="form-grid">
-          <div>
-            <label for="examDate">تاريخ اختبار STEP</label>
-            <input type="date" id="examDate" />
-          </div>
-          <div>
-            <label for="dailyHours">ساعات المذاكرة اليومية</label>
-            <select id="dailyHours">
-              <option value="1">ساعة واحدة يومياً</option>
-              <option value="2" selected>ساعتان يومياً</option>
-              <option value="3">3 ساعات يومياً</option>
-              <option value="4">4 ساعات أو أكثر</option>
-            </select>
-          </div>
-          <div>
-            <label for="weakSection">القسم الأضعف (أولوية أعلى)</label>
-            <select id="weakSection">
-              <option value="القواعد (Grammar)">القواعد (Grammar)</option>
-              <option value="الاستيعاب المقروء (Reading)">الاستيعاب المقروء (Reading)</option>
-              <option value="الاستماع (Listening)">الاستماع (Listening)</option>
-              <option value="التحليل الكتابي والمفردات">التحليل الكتابي والمفردات</option>
-            </select>
-          </div>
-          <div>
-            <label for="targetScore">الدرجة المستهدفة</label>
-            <select id="targetScore">
-              <option value="75+">75+</option>
-              <option value="85+" selected>85+</option>
-              <option value="90+">90+</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="generateSchedule()">توليد الخطة الذكية</button>
-          <button class="btn btn-secondary" onclick="clearSchedule()">مسح الجدول</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
-          <h3 style="margin:0;">خطتك اليومية</h3>
-          <span class="badge" id="schedule-summary" style="margin:0;">لا توجد خطة بعد</span>
-        </div>
-        <div id="schedule-list">
-          <p class="muted">اضغط على «توليد الخطة الذكية» لعرض المهام اليومية هنا.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Question Bank with TTS -->
-    <section id="bank" class="section">
-      <div class="card">
-        <h2>📚 بنك الأسئلة مع القارئ الصوتي</h2>
-
-        <div class="tts-bar">
-          <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
-            <strong>🔊 إعدادات القارئ الصوتي:</strong>
-            <select id="tts-voice" style="width:auto; padding:0.35rem 0.65rem;">
-              <option value="en-US">English (US)</option>
-              <option value="en-GB">English (UK)</option>
-            </select>
-            <select id="tts-rate" style="width:auto; padding:0.35rem 0.65rem;">
-              <option value="0.8">0.8x (بطيء)</option>
-              <option value="1" selected>1.0x (عادي)</option>
-              <option value="1.25">1.25x (سريع)</option>
-            </select>
-          </div>
-          <button class="btn btn-secondary btn-sm" onclick="stopSpeech()">⏹ إيقاف الصوت</button>
-        </div>
-
-        <div class="q-filters">
-          <button class="nav-btn active" onclick="filterQuestions('all', this)">الكل</button>
-          <button class="nav-btn" onclick="filterQuestions('grammar', this)">القواعد (Grammar)</button>
-          <button class="nav-btn" onclick="filterQuestions('reading', this)">الاستيعاب (Reading)</button>
-          <button class="nav-btn" onclick="filterQuestions('listening', this)">الاستماع (Listening)</button>
-          <button class="nav-btn" onclick="filterQuestions('vocab', this)">المفردات (Vocab)</button>
-        </div>
-
-        <div id="questions-container"></div>
-      </div>
-    </section>
-
-    <!-- 4. Mock Test -->
-    <section id="mock" class="section">
-      <div class="card">
-        <h2>⏱ الاختبار المحاكي</h2>
-        <div class="timer-box">
-          <div>
-            <div class="muted">الوقت المتبقي للاختبار التجريبي</div>
-            <div class="timer-val" id="mock-timer">05:00</div>
-          </div>
-          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="startMockTest()">بدء الاختبار</button>
-            <button class="btn btn-secondary" onclick="submitMockTest()">إنهاء وحساب الدرجة</button>
-          </div>
-        </div>
-        <div id="mock-result" style="display:none; margin-bottom:1rem;" class="card"></div>
-        <div id="mock-container">
-          <p class="muted">اضغط «بدء الاختبار» لفتح الأسئلة المحاكية وتشغيل المؤقت.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Lessons & Summaries -->
-    <section id="lessons" class="section">
-      <div class="grid-2">
-        <div class="card">
-          <h3>📌 قواعد STEP الأساسية (Grammar)</h3>
-          <p class="muted" style="margin-bottom:0.75rem;">
-            ركز على الأزمنة (Present Perfect vs Past Simple)، المبني للمجهول (Passive Voice)، الجمل الشرطية (Conditionals)، وضمائر الوصل (who, which, that).
-          </p>
-          <button class="btn btn-secondary btn-sm" onclick="switchTab('bank'); filterQuestions('grammar', document.querySelector('#bank .q-filters .nav-btn:nth-child(2)'))">تدرب على أسئلة القواعد</button>
-        </div>
-
-        <div class="card">
-          <h3>📖 استراتيجية الاستيعاب المقروء (Reading)</h3>
-          <p class="muted" style="margin-bottom:0.75rem;">
-            اقرأ السؤال أولاً قبل قراءة القطعة كاملة، وابحث عن الكلمات المفتاحية (Skimming & Scanning) مع الانتباه للضمائر التي تعود على أسماء سابقة.
-          </p>
-          <button class="btn btn-secondary btn-sm" onclick="switchTab('bank'); filterQuestions('reading', document.querySelector('#bank .q-filters .nav-btn:nth-child(3)'))">تدرب على الاستيعاب</button>
-        </div>
-
-        <div class="card">
-          <h3>🎧 مهارة الاستماع (Listening)</h3>
-          <p class="muted" style="margin-bottom:0.75rem;">
-            استخدم القارئ الصوتي داخل بنك الأسئلة للتدرّب على التقاط الأرقام والأوقات والأسماء من أول مرة، وجرّب سرعة 1.25x لرفع كفاءتك.
-          </p>
-          <button class="btn btn-secondary btn-sm" onclick="switchTab('bank'); filterQuestions('listening', document.querySelector('#bank .q-filters .nav-btn:nth-child(4)'))">تدرب على الاستماع</button>
-        </div>
-
-        <div class="card">
-          <h3>🗂️ قسم التجميعات (قابل للتوسيع)</h3>
-          <p class="muted" style="margin-bottom:0.75rem;">
-            هذه النسخة جاهزة لدمج ملفات التجميعات الخاصة بك مباشرة داخل مصفوفة <span class="en">questions</span> في نفس ملف <span class="en">index.html</span>.
-          </p>
-          <button class="btn btn-primary btn-sm" onclick="switchTab('scheduler')">تنظيم التجميعات في جدول</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    منصة مداد لتدريب اختبار STEP — تعمل محلياً بالكامل مع حفظ التقدم في المتصفح (localStorage).
-  </footer>
-
-  <script>
-    // Sample Question Bank (Ready to expand with your own تجميعات)
-    const questions = [
-      {
-        id: 1,
-        section: "grammar",
-        sectionLabel: "Grammar",
-        text: "She ________ in Riyadh since 2021.",
-        options: ["lives", "has lived", "is living", "lived"],
-        answer: 1,
-        explanation: "وجود كلمة since مع نقطة زمنية (2021) يتطلب استخدام المضارع التام (has/have + V3)."
-      },
-      {
-        id: 2,
-        section: "grammar",
-        sectionLabel: "Grammar",
-        text: "If I had enough time, I ________ the conference tomorrow.",
-        options: ["will attend", "would attend", "attend", "attended"],
-        answer: 1,
-        explanation: "الحالة الشرطية الثانية (Second Conditional): If + Past Simple → would + base verb."
-      },
-      {
-        id: 3,
-        section: "vocab",
-        sectionLabel: "Vocab",
-        text: "The word 'essential' is closest in meaning to:",
-        options: ["optional", "necessary", "rare", "delayed"],
-        answer: 1,
-        explanation: "essential تعني أساسي/ضروري، وأقرب مرادف لها هو necessary."
-      },
-      {
-        id: 4,
-        section: "reading",
-        sectionLabel: "Reading",
-        text: "Renewable energy sources, such as solar and wind power, are growing rapidly because they produce fewer emissions than fossil fuels. According to the sentence, why are renewable sources growing?",
-        options: ["They are older than fossil fuels", "They produce fewer emissions", "They need no sunlight", "They are harder to build"],
-        answer: 1,
-        explanation: "النص يذكر مباشرة السبب بعد كلمة because: أنها تنتج انبعاثات أقل."
-      },
-      {
-        id: 5,
-        section: "listening",
-        sectionLabel: "Listening",
-        text: "Audio Prompt: The train to Dammam leaves from platform 4 at 8:30 AM. Which platform does the train leave from?",
-        options: ["Platform 2", "Platform 3", "Platform 4", "Platform 8"],
-        answer: 2,
-        explanation: "الرسالة الصوتية توضح أن القطار يغادر من الرصيف رقم 4 (platform 4)."
-      }
-    ];
-
-    // State in localStorage
-    const STORAGE_KEY = "midad_step_state_v1";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    if (!state.answered) state.answered = {};
-    if (!state.schedule) state.schedule = [];
-    if (!state.examDate) state.examDate = "";
-    if (!state.mockScore) state.mockScore = null;
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateDashboard();
-    }
-
-    // Navigation
-    function switchTab(tabId) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      document.querySelectorAll("header nav .nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tabId);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    // Dashboard update
-    function updateDashboard() {
-      const answeredIds = Object.keys(state.answered);
-      const correctCount = answeredIds.filter(id => state.answered[id].correct).length;
-      document.getElementById("stat-answered").textContent = answeredIds.length;
-      document.getElementById("stat-correct").textContent = correctCount;
-
-      if (state.examDate) {
-        const diff = Math.max(0, Math.ceil((new Date(state.examDate) - new Date().setHours(0,0,0,0)) / 86400000));
-        document.getElementById("stat-days").textContent = diff;
-        document.getElementById("stat-exam-date").textContent = "موعد الاختبار: " + state.examDate;
-        document.getElementById("examDate").value = state.examDate;
-      } else {
-        document.getElementById("stat-days").textContent = "—";
-        document.getElementById("stat-exam-date").textContent = "حدد تاريخ الاختبار في مولّد الجدول";
-      }
-
-      document.getElementById("stat-mock").textContent = state.mockScore !== null ? `${state.mockScore}%` : "—";
-
-      const totalTasks = state.schedule.length;
-      const doneTasks = state.schedule.filter(t => t.done).length;
-      const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
-      document.getElementById("dash-progress-text").textContent = `${pct}%`;
-      document.getElementById("dash-progress-fill").style.width = `${pct}%`;
-
-      const nextTask = state.schedule.find(t => !t.done);
-      document.getElementById("today-task").textContent = nextTask
-        ? `اليوم ${nextTask.day}: ${nextTask.title}`
-        : (totalTasks ? "أحسنت! أنهيت جميع مهام خطتك الدراسية 🎉" : "لم تقم بإنشاء جدول دراسي بعد. توجه إلى «مولّد الجدول الذكي» وأدخل موعد اختبارك لتبدأ خطتك.");
-    }
-
-    // Smart Schedule Generator
-    function generateSchedule() {
-      const dateVal = document.getElementById("examDate").value;
-      if (!dateVal) {
-        alert("يرجى اختيار تاريخ اختبار STEP أولاً.");
-        return;
-      }
-      const hours = document.getElementById("dailyHours").value;
-      const weak = document.getElementById("weakSection").value;
-      const target = document.getElementById("targetScore").value;
-
-      const today = new Date().setHours(0,0,0,0);
-      const exam = new Date(dateVal).setHours(0,0,0,0);
-      let daysLeft = Math.ceil((exam - today) / 86400000);
-      if (daysLeft < 1) daysLeft = 1;
-      const planDays = Math.min(daysLeft, 30);
-
-      const templates = [
-        `تأسيس ومراجعة مركزة في ${weak} (${hours} س)`,
-        `حل 25 سؤالاً في القواعد (Grammar) مع قراءة الشرح`,
-        `تدريب الاستيعاب المقروء (قطعتين + استخراج الأفكار الرئيسية)`,
-        `تدريب الاستماع باستخدام القارئ الصوتي (سرعة 1x ثم 1.25x)`,
-        `مراجعة أخطاء بنك الأسئلة + ${weak}`,
-        `اختبار محاكي مصغّر ومراجعة الكلمات المتكررة`
-      ];
-
-      state.examDate = dateVal;
-      state.schedule = [];
-      for (let i = 1; i <= planDays; i++) {
-        let title = templates[(i - 1) % templates.length];
-        if (i === planDays) {
-          title = `مراجعة نهائية خفيفة ونوم مبكر استعداداً للهدف (${target})`;
-        } else if (i === planDays - 1 && planDays > 2) {
-          title = `اختبار محاكي كامل بوقت فعلي وتقييم الأخطاء`;
-        }
-        state.schedule.push({ day: i, title, done: false });
-      }
-      saveState();
-      renderSchedule();
-    }
-
-    function renderSchedule() {
-      const container = document.getElementById("schedule-list");
-      const summary = document.getElementById("schedule-summary");
-      if (!state.schedule.length) {
-        summary.textContent = "لا توجد خطة بعد";
-        container.innerHTML = `<p class="muted">اضغط على «توليد الخطة الذكية» لعرض المهام اليومية هنا.</p>`;
-        return;
-      }
-      const done = state.schedule.filter(x => x.done).length;
-      summary.textContent = `المكتمل: ${done} / ${state.schedule.length} يوم`;
-      container.innerHTML = state.schedule.map((item, idx) => `
-        <div class="schedule-item ${item.done ? 'done' : ''}">
-          <div class="schedule-left">
-            <input type="checkbox" class="schedule-check" ${item.done ? 'checked' : ''} onchange="toggleTask(${idx})" />
-            <div>
-              <div style="font-weight:700; ${item.done ? 'text-decoration:line-through; color:#a1a1aa;' : ''}">${item.title}</div>
-            </div>
-          </div>
-          <span class="day-pill">اليوم ${item.day}</span>
-        </div>
-      `).join("");
-    }
-
-    function toggleTask(idx) {
-      state.schedule[idx].done = !state.schedule[idx].done;
-      saveState();
-      renderSchedule();
-    }
-
-    function clearSchedule() {
-      state.schedule = [];
-      saveState();
-      renderSchedule();
-    }
-
-    // Text-to-Speech (Web Speech API)
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) {
-        alert("متصفحك لا يدعم القارئ الصوتي المدمج.");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = document.getElementById("tts-voice").value;
-      utter.rate = parseFloat(document.getElementById("tts-rate").value);
-      window.speechSynthesis.speak(utter);
-    }
-
-    function stopSpeech() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    }
-
-    // Question Bank
-    let currentFilter = "all";
-    function filterQuestions(section, btn) {
-      currentFilter = section;
-      document.querySelectorAll("#bank .q-filters .nav-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      renderQuestions();
-    }
-
-    function renderQuestions() {
-      const container = document.getElementById("questions-container");
-      const list = currentFilter === "all" ? questions : questions.filter(q => q.section === currentFilter);
-      container.innerHTML = list.map(q => {
-        const saved = state.answered[q.id];
-        const readPayload = (q.text + ". " + q.options.map((o, i) => `Option ${i + 1}: ${o}`).join(". ")).replace(/'/g, "\\'");
-        return `
-          <div class="q-card">
-            <div class="q-header">
-              <span class="badge" style="margin:0;">${q.sectionLabel}</span>
-              <button class="btn btn-secondary btn-sm" onclick="speakText('${readPayload}')">🔊 استمع للسؤال</button>
-            </div>
-            <div class="q-text en">${q.text}</div>
-            <div class="options">
-              ${q.options.map((opt, idx) => {
-                let cls = "opt-btn";
-                if (saved) {
-                  if (idx === q.answer) cls += " correct";
-                  else if (idx === saved.selected && !saved.correct) cls += " wrong";
-                }
-                return `<button class="${cls}" ${saved ? "disabled" : ""} onclick="answerQuestion(${q.id}, ${idx})">${opt}</button>`;
-              }).join("")}
-            </div>
-            <div class="explanation" style="display:${saved ? 'block' : 'none'};">
-              <strong>الشرح:</strong> ${q.explanation}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function answerQuestion(qId, selectedIdx) {
-      const q = questions.find(x => x.id === qId);
-      state.answered[qId] = { selected: selectedIdx, correct: selectedIdx === q.answer };
-      saveState();
-      renderQuestions();
-    }
-
-    // Mock Test
-    let mockInterval = null;
-    let mockSeconds = 300;
-    let mockAnswers = {};
-
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function startMockTest() {
-      clearInterval(mockInterval);
-      mockSeconds = 300;
-      mockAnswers = {};
-      document.getElementById("mock-result").style.display = "none";
-      document.getElementById("mock-timer").textContent = formatTime(mockSeconds);
-
-      const container = document.getElementById("mock-container");
-      container.innerHTML = questions.map((q, qi) => `
-        <div class="q-card">
-          <div class="q-header">
-            <span class="badge" style="margin:0;">سؤال ${qi + 1} — ${q.sectionLabel}</span>
-          </div>
-          <div class="q-text en">${q.text}</div>
-          <div class="options">
-            ${q.options.map((opt, oi) => `
-              <button class="opt-btn" id="mock-${q.id}-${oi}" onclick="selectMock(${q.id}, ${oi})">${opt}</button>
-            `).join("")}
-          </div>
-        </div>
-      `).join("");
-
-      mockInterval = setInterval(() => {
-        mockSeconds--;
-        document.getElementById("mock-timer").textContent = formatTime(Math.max(0, mockSeconds));
-        if (mockSeconds <= 0) {
-          submitMockTest();
-        }
-      }, 1000);
-    }
-
-    function selectMock(qId, optIdx) {
-      mockAnswers[qId] = optIdx;
-      const q = questions.find(x => x.id === qId);
-      q.options.forEach((_, i) => {
-        const el = document.getElementById(`mock-${qId}-${i}`);
-        if (el) {
-          el.style.borderColor = i === optIdx ? "var(--purple-500)" : "rgba(255,255,255,0.1)";
-          el.style.background = i === optIdx ? "rgba(168,85,247,0.22)" : "#0f0f15";
-        }
-      });
-    }
-
-    function submitMockTest() {
-      clearInterval(mockInterval);
-      let correct = 0;
-      questions.forEach(q => {
-        if (mockAnswers[q.id] === q.answer) correct++;
-      });
-      const pct = Math.round((correct / questions.length) * 100);
-      state.mockScore = pct;
-      saveState();
-
-      const res = document.getElementById("mock-result");
-      res.style.display = "block";
-      res.innerHTML = `<h3>نتيجتك في الاختبار المحاكي: ${pct}%</h3><p class="muted">أجبت بشكل صحيح على ${correct} من أصل ${questions.length} أسئلة. تم حفظ النتيجة في لوحة التحكم.</p>`;
-    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
 
-    // Init
-    updateDashboard();
-    renderSchedule();
-    renderQuestions();
-  </script>
-</body>
-</html>
+    .landing-main { max-width: 1120px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    .landing-hero { text-align: center; m
