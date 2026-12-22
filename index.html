@@ -939,7 +939,8 @@ let email = state?.user?.email || state?.userEmail || localStorage.getItem('mida
         }
       }
     } else if (resultEl) {
-      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — حُفظت محلياً فقط.`;
+      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — ناقص: ${!sb ? 'sb ' : ''}${!email ? 'email' : ''}`;
+
     }
   } catch (err) {
     console.error('Submit mock error:', err);
