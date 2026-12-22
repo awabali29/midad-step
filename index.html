@@ -922,6 +922,7 @@ if (!email && sb?.auth?.getUser) {
   const { data: userData } = await sb.auth.getUser();
   email = userData?.user?.email || '';
 }
+if (!email) email = 'guest@midad.local';
 
     if (sb && email) {
       const { error } = await sb
