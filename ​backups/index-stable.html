@@ -1,1 +1,978 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مداد | تدريب ستيب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #090611;
+      --bg-card: #130d24;
+      --bg-card-2: #1a1230;
+      --text-main: #f6f3ff;
+      --text-muted: #b5aad4;
+      --border-soft: rgba(168, 85, 247, 0.22);
+      --border-strong: rgba(168, 85, 247, 0.55);
+      --purple-500: #a855f7;
+      --purple-600: #9333ea;
+      --purple-700: #7e22ce;
+      --purple-glow: rgba(168, 85, 247, 0.18);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(147, 51, 234, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 78%, rgba(126, 34, 206, 0.22), transparent 45%),
+        var(--bg-dark);
+      line-height: 1.65;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(9, 6, 17, 0.82);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.7rem; cursor: pointer; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center; font-weight: 800; font-size: 1.15rem;
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
+      box-shadow: 0 0 24px var(--purple-glow);
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: -2px; }
+
+    nav { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 0.48rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .nav-btn:hover { color: var(--text-main); background: rgba(168, 85, 247, 0.12); }
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(168, 85, 247, 0.24);
+      border-color: var(--border-strong);
+    }
+
+    .btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      padding: 0.55rem 1rem;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-700));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(147, 51, 234, 0.35);
+    }
+    .btn-ghost { background: transparent; }
+    .btn-danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    /* Views */
+    .view { display: none; padding: 2.2rem 0 4rem; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      text-align: center;
+      padding: 2.5rem 1rem 2rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(19, 13, 36, 0.92), rgba(13, 9, 26, 0.85));
+      margin-bottom: 2rem;
+    }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 0.75rem; }
+    .hero p { max-width: 680px; margin: 0 auto 1.5rem; color: var(--text-muted); font-size: 1.05rem; }
+    .hero-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 1.35rem;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
+    .muted { color: var(--text-muted); font-size: 0.92rem; }
+
+    .kpi-num { font-size: 1.85rem; font-weight: 800; color: #e9d5ff; }
+    .progress-wrap {
+      width: 100%; height: 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 0.65rem;
+    }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--purple-500), #c084fc);
+      transition: width 0.3s ease;
+    }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+    input, select {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    /* Question & Options */
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      margin-bottom: 0.6rem;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      direction: ltr;
+      padding: 0.7rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+    .option-btn.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.16); }
+    .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.16); }
+    .option-btn.selected { border-color: var(--purple-500); background: rgba(168, 85, 247, 0.22); }
+
+    .task-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.75rem 0.9rem; border-radius: 12px;
+      background: var(--bg-card-2); border: 1px solid var(--border-soft); margin-bottom: 0.55rem;
+    }
+    .task-item.done { opacity: 0.65; text-decoration: line-through; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      display: none; place-items: center; padding: 1rem;
+      background: rgba(4, 2, 10, 0.78); backdrop-filter: blur(6px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 440px;
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 1.5rem;
+    }
+    .tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+    .tab-btn {
+      flex: 1; padding: 0.5rem; border-radius: 10px;
+      border: 1px solid var(--border-soft); background: transparent;
+      color: var(--text-muted); font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(168, 85, 247, 0.24); color: #fff; border-color: var(--border-strong); }
+
+    .msg-box { margin-top: 0.75rem; font-size: 0.88rem; min-height: 1.2rem; }
+    .msg-err { color: #fca5a5; }
+    .msg-ok { color: #86efac; }
+
+    .paywall-box {
+      max-width: 620px; margin: 2rem auto; text-align: center;
+      background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 22px; padding: 2rem;
+    }
+
+    .toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand" onclick="goHome()">
+        <div class="brand-badge">م</div>
+        <div>
+          <div class="brand-title">مداد | تدريب ستيب</div>
+          <div class="brand-sub">منصة التحضير لاختبار STEP</div>
+        </div>
+      </div>
+
+      <nav id="public-nav">
+        <button class="nav-btn active" onclick="scrollToSection('features')">المزايا</button>
+        <button class="nav-btn" onclick="scrollToSection('pricing')">الباقات</button>
+      </nav>
+
+      <nav id="app-nav" style="display:none;">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchAppTab('dashboard')">الرئيسية</button>
+        <button class="nav-btn" data-tab="scheduler" onclick="switchAppTab('scheduler')">الجدول</button>
+        <button class="nav-btn" data-tab="bank" onclick="switchAppTab('bank')">بنك الأسئلة</button>
+        <button class="nav-btn" data-tab="mock" onclick="switchAppTab('mock')">المحاكي</button>
+        <button class="nav-btn" data-tab="lessons" onclick="switchAppTab('lessons')">الدروس</button>
+      </nav>
+
+      <div style="display:flex; gap:0.5rem; align-items:center;" id="auth-controls">
+        <button class="btn btn-primary" onclick="openAuthModal('login')">دخول المشتركين</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Landing View -->
+  <main id="landing-view" class="view active">
+    <div class="container">
+      <section class="hero">
+        <span class="pill">إصدار تجريبي جاهز للنشر</span>
+        <h1>استعد لاختبار STEP بخطة ذكية وبنك أسئلة تفاعلي</h1>
+        <p>تدرب على القواعد، الاستيعاب المقروء، والاستماع مع قارئ صوتي، وولّد جدولاً يومياً حسب موعد اختبارك، واختبر جاهزيتك في المحاكي.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="openAuthModal('signup')">ابدأ حسابك الآن</button>
+          <button class="btn" onclick="openAuthModal('login')">دخول المشتركين</button>
+        </div>
+      </section>
+
+      <section id="features" class="grid-3">
+        <div class="card">
+          <h3>جدول مذاكرة مخصص</h3>
+          <p class="muted">يوزع المهام اليومية بناءً على تاريخ الاختبار، الساعات المتاحة، والقسم الأضعف.</p>
+        </div>
+        <div class="card">
+          <h3>بنك أسئلة + قارئ صوتي</h3>
+          <p class="muted">تدريب فوري مع شرح مفصل وتحكم في اللكنة والسرعة لأسئلة الاستماع.</p>
+        </div>
+        <div class="card">
+          <h3>محاكي بمؤقت</h3>
+          <p class="muted">تجربة سريعة لقياس النسبة المئوية وحفظ آخر درجة لك.</p>
+        </div>
+      </section>
+
+      <section id="pricing" class="grid-2">
+        <div class="card">
+          <span class="pill">الباقة الشهرية</span>
+          <h3>اشتراك شهر واحد</h3>
+          <p class="muted" style="margin:0.5rem 0 1rem;">وصول كامل إلى لوحة التحكم، الجدول، بنك الأسئلة، والمحاكي.</p>
+          <button class="btn btn-primary" onclick="openAuthModal('signup')">الاشتراك وتفعيل الحساب</button>
+        </div>
+        <div class="card">
+          <span class="pill">الأكثر طلباً</span>
+          <h3>اشتراك 3 أشهر</h3>
+          <p class="muted" style="margin:0.5rem 0 1rem;">مناسب للتحضير الكامل مع متابعة التقدم اليومي.</p>
+          <button class="btn btn-primary" onclick="openAuthModal('signup')">الاشتراك وتفعيل الحساب</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Paywall View -->
+  <section id="paywall-view" class="view">
+    <div class="container">
+      <div class="paywall-box">
+        <span class="pill">بانتظار تفعيل الاشتراك</span>
+        <h2 style="margin-bottom:0.5rem;">حسابك مسجّل ولكن الاشتراك غير مفعّل</h2>
+        <p class="muted" id="paywall-email" style="margin-bottom:1.25rem;"></p>
+        <p class="muted" style="margin-bottom:1.5rem;">بعد تفعيل صف الاشتراك في جدول <code>subscriptions</code> بحالة <code>active</code>، اضغط زر التحديث أدناه.</p>
+        <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="refreshSubscription()">تحديث حالة الاشتراك</button>
+          <button class="btn btn-ghost" onclick="signOutUser()">تسجيل الخروج</button>
+        </div>
+        <div id="paywall-msg" class="msg-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App View -->
+  <section id="app-view" class="view">
+    <div class="container">
+      <!-- Dashboard -->
+      <div id="tab-dashboard" class="app-tab">
+        <div class="card" style="margin-bottom:1rem;">
+          <h2 id="welcome-title">مرحباً بك في مداد</h2>
+          <p class="muted" id="sub-meta">حالة الاشتراك: نشط</p>
+          <div style="margin-top:0.9rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+              <span>نسبة إنجاز الجدول</span>
+              <span id="progress-label">0%</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="muted">الأسئلة المحلولة</div>
+            <div class="kpi-num" id="kpi-answered">0</div>
+          </div>
+          <div class="card">
+            <div class="muted">الأيام المتبقية للاختبار</div>
+            <div class="kpi-num" id="kpi-days">--</div>
+          </div>
+          <div class="card">
+            <div class="muted">آخر درجة محاكي</div>
+            <div class="kpi-num" id="kpi-mock">--</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>مهمة اليوم</h3>
+          <p class="muted" id="today-task">ولّد جدولك من تبويب «الجدول» للبدء.</p>
+        </div>
+      </div>
+
+      <!-- Scheduler -->
+      <div id="tab-scheduler" class="app-tab" style="display:none;">
+        <div class="card" style="margin-bottom:1rem;">
+          <h3>مولّد الجدول اليومي</h3>
+          <div class="form-grid" style="margin-top:0.8rem;">
+            <div>
+              <label for="exam-date">تاريخ الاختبار</label>
+              <input type="date" id="exam-date" />
+            </div>
+            <div>
+              <label for="daily-hours">الساعات اليومية</label>
+              <input type="number" id="daily-hours" min="1" max="10" value="2" />
+            </div>
+            <div>
+              <label for="weak-section">القسم الأضعف</label>
+              <select id="weak-section">
+                <option value="Grammar">القواعد (Grammar)</option>
+                <option value="Reading">الاستيعاب المقروء (Reading)</option>
+                <option value="Listening">الاستماع (Listening)</option>
+              </select>
+            </div>
+            <div>
+              <label for="target-score">الدرجة المستهدفة</label>
+              <input type="number" id="target-score" min="50" max="100" value="85" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="generateSchedule()">توليد الجدول</button>
+        </div>
+        <div class="card">
+          <h3>المهام اليومية</h3>
+          <div id="schedule-list" style="margin-top:0.75rem;"></div>
+        </div>
+      </div>
+
+      <!-- Question Bank -->
+      <div id="tab-bank" class="app-tab" style="display:none;">
+        <div class="card">
+          <div class="toolbar">
+            <select id="filter-section" style="max-width:210px;" onchange="renderBankQuestion()">
+              <option value="ALL">كل الأقسام</option>
+              <option value="Grammar">Grammar</option>
+              <option value="Reading">Reading</option>
+              <option value="Listening">Listening</option>
+            </select>
+            <select id="tts-voice" style="max-width:220px;">
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+            </select>
+            <select id="tts-rate" style="max-width:140px;">
+              <option value="0.9">سرعة 0.9x</option>
+              <option value="1" selected>سرعة 1.0x</option>
+              <option value="1.15">سرعة 1.15x</option>
+            </select>
+            <button class="btn" onclick="speakCurrentQuestion()">استمع</button>
+            <button class="btn btn-ghost" onclick="stopSpeech()">إيقاف</button>
+          </div>
+          <div id="bank-content"></div>
+          <div style="display:flex; gap:0.6rem; margin-top:1rem;">
+            <button class="btn" onclick="prevBankQuestion()">السابق</button>
+            <button class="btn btn-primary" onclick="nextBankQuestion()">التالي</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mock Exam -->
+      <div id="tab-mock" class="app-tab" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <h3>الاختبار المحاكي</h3>
+              <p class="muted">المدة: 5 دقائق</p>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <span class="pill" id="mock-timer" style="margin:0;">05:00</span>
+              <button class="btn btn-primary" id="mock-start-btn" onclick="startMock()">بدء الاختبار</button>
+              <button class="btn" id="mock-submit-btn" onclick="submitMock()" disabled>إنهاء وحساب الدرجة</button>
+            </div>
+          </div>
+          <div id="mock-questions"></div>
+          <div id="mock-result" class="msg-box" style="font-size:1.05rem;"></div>
+        </div>
+      </div>
+
+      <!-- Lessons -->
+      <div id="tab-lessons" class="app-tab" style="display:none;">
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill">القواعد</span>
+            <h3>ملخص Grammar الأساسي</h3>
+            <p class="muted">راجع الأزمنة، الجمل الشرطية، المبني للمجهول، وحروف الجر قبل حل بنك الأسئلة.</p>
+          </div>
+          <div class="card">
+            <span class="pill">الاستيعاب المقروء</span>
+            <h3>استراتيجية Reading السريعة</h3>
+            <p class="muted">ابدأ بقراءة الفكرة الرئيسية لكل فقرة ثم اربط الكلمات المفتاحية بالخيارات.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3>حساب المشترك</h3>
+        <button class="btn btn-ghost" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login" onclick="setAuthMode('login')">تسجيل الدخول</button>
+        <button class="tab-btn" id="tab-signup" onclick="setAuthMode('signup')">إنشاء حساب</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)">
+        <div style="margin-bottom:0.75rem;">
+          <label for="auth-email">البريد الإلكتروني</label>
+          <input type="email" id="auth-email" required placeholder="name@example.com" />
+        </div>
+        <div style="margin-bottom:0.9rem;">
+          <label for="auth-password">كلمة المرور</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="6 أحرف على الأقل" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="auth-submit-btn">دخول</button>
+        <div id="auth-msg" class="msg-box"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://illrtlacjulvkepfsqsq.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_yhv1_FcKshrRnKFQaRHNpg_PpTS4qA3';
+    const FALLBACK_QUESTIONS = [
+      {
+        section: 'Grammar',
+        prompt: 'She ____ to Riyadh yesterday.',
+        options: ['go', 'went', 'gone', 'going'],
+        answer_index: 1,
+        explanation: 'الزمن ماضٍ بسيط بسبب كلمة yesterday، لذلك نستخدم went.'
+      },
+      {
+        section: 'Reading',
+        prompt: 'The main purpose of a topic sentence is to:',
+        options: ['conclude the essay', 'introduce the main idea', 'list references', 'add a footnote'],
+        answer_index: 1,
+        explanation: 'الجملة الافتتاحية تقدم الفكرة الرئيسية للفقرة.'
+      },
+      {
+        section: 'Listening',
+        prompt: 'The speaker suggests taking the ____ train.',
+        options: ['earlier', 'slowest', 'canceled', 'empty'],
+        answer_index: 0,
+        explanation: 'في سياق المواعيد غالباً يُنصح بالقطار الأبكر (earlier).'
+      }
+    ];
+
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL.startsWith('http')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      window.sb = sb;
+    }
+    } catch (e) {
+      console.error('Supabase init error:', e);
+    }
+
+    let currentUser = null;
+    let activeSubscription = null;
+    let authMode = 'login';
+    let questions = [...FALLBACK_QUESTIONS];
+    let bankIndex = 0;
+    let mockAnswers = {};
+    let mockTimerId = null;
+    let mockSecondsLeft = 300;
+
+    const state = {
+      answeredIds: JSON.parse(localStorage.getItem('midad_answered') || '[]'),
+      schedule: JSON.parse(localStorage.getItem('midad_schedule') || '[]'),
+      examDate: localStorage.getItem('midad_exam_date') || '',
+      lastMock: localStorage.getItem('midad_last_mock') || ''
+    };
+
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function goHome() {
+      if (currentUser && activeSubscription) showView('app-view');
+      else if (currentUser) showView('paywall-view');
+      else showView('landing-view');
+    }
+
+    function scrollToSection(id) {
+      showView('landing-view');
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openAuthModal(mode = 'login') {
+      setAuthMode(mode);
+      document.getElementById('auth-msg').textContent = '';
+      document.getElementById('auth-modal').classList.add('open');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.remove('open');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'دخول' : 'إنشاء حساب';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const msg = document.getElementById('auth-msg');
+      msg.className = 'msg-box';
+      msg.textContent = 'جاري المعالجة...';
+      if (!sb) {
+        msg.className = 'msg-box msg-err';
+        msg.textContent = 'تعذر تهيئة اتصال Supabase.';
+        return;
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const res = authMode === 'login'
+        ? await sb.auth.signInWithPassword({ email, password })
+        : await sb.auth.signUp({ email, password });
+
+      if (res.error) {
+        msg.className = 'msg-box msg-err';
+        msg.textContent = res.error.message;
+        return;
+      }
+
+      msg.className = 'msg-box msg-ok';
+      msg.textContent = authMode === 'login' ? 'تم تسجيل الدخول.' : 'تم إنشاء الحساب.';
+      closeAuthModal();
+      await syncSession();
+    }
+
+    async function signOutUser() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      activeSubscription = null;
+      renderHeaderControls();
+      showView('landing-view');
+    }
+
+    async function checkSubscription(email) {
+      if (!sb || !email) return null;
+      const { data, error } = await sb
+        .from('subscriptions')
+        .select('*')
+        .eq('email', email)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error || !data || !data.length) return null;
+      const sub = data[0];
+      if (sub.expires_at && new Date(sub.expires_at) < new Date()) return null;
+      return sub;
+    }
+
+    async function loadQuestions() {
+      if (!sb) return;
+      const { data, error } = await sb.from('questions').select('*').limit(50);
+      if (!error && Array.isArray(data) && data.length) {
+        questions = data.map(q => ({
+          section: q.section || 'Grammar',
+          prompt: q.prompt || '',
+          options: Array.isArray(q.options) ? q.options : [],
+          answer_index: Number(q.answer_index ?? 0),
+          explanation: q.explanation || ''
+        }));
+      }
+    }
+
+    function renderHeaderControls() {
+      const authControls = document.getElementById('auth-controls');
+      const publicNav = document.getElementById('public-nav');
+      const appNav = document.getElementById('app-nav');
+
+      if (currentUser) {
+        authControls.innerHTML = `
+          <span class="muted" style="font-size:0.82rem;">${currentUser.email}</span>
+          <button class="btn btn-danger" onclick="signOutUser()">خروج</button>
+        `;
+      } else {
+        authControls.innerHTML = `<button class="btn btn-primary" onclick="openAuthModal('login')">دخول المشتركين</button>`;
+      }
+
+      const inApp = Boolean(currentUser && activeSubscription);
+      publicNav.style.display = inApp ? 'none' : 'flex';
+      appNav.style.display = inApp ? 'flex' : 'none';
+    }
+
+    async function refreshSubscription() {
+      const msg = document.getElementById('paywall-msg');
+      msg.textContent = 'جاري التحقق...';
+      if (!currentUser) return;
+      activeSubscription = await checkSubscription(currentUser.email);
+      renderHeaderControls();
+      if (activeSubscription) {
+        await loadQuestions();
+        updateDashboard();
+        renderSchedule();
+        renderBankQuestion();
+        renderMockQuestions();
+        showView('app-view');
+      } else {
+        msg.className = 'msg-box msg-err';
+        msg.textContent = 'لا يوجد اشتراك نشط لهذا البريد بعد.';
+      }
+    }
+
+    async function syncSession() {
+      if (!sb) {
+        renderHeaderControls();
+        showView('landing-view');
+        return;
+      }
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+
+      if (!currentUser) {
+        activeSubscription = null;
+        renderHeaderControls();
+        showView('landing-view');
+        return;
+      }
+
+      activeSubscription = await checkSubscription(currentUser.email);
+      renderHeaderControls();
+
+      if (activeSubscription) {
+        await loadQuestions();
+        updateDashboard();
+        renderSchedule();
+        renderBankQuestion();
+        renderMockQuestions();
+        showView('app-view');
+      } else {
+        document.getElementById('paywall-email').textContent = `البريد الحالي: ${currentUser.email}`;
+        showView('paywall-view');
+      }
+    }
+
+    function switchAppTab(tab) {
+      document.querySelectorAll('#app-nav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.app-tab').forEach(el => el.style.display = 'none');
+      document.getElementById(`tab-${tab}`).style.display = 'block';
+    }
+
+    function updateDashboard() {
+      document.getElementById('welcome-title').textContent = `مرحباً بك، ${currentUser?.email || 'مشترك مداد'}`;
+      const exp = activeSubscription?.expires_at ? ` — ينتهي: ${new Date(activeSubscription.expires_at).toLocaleDateString('ar-SA')}` : '';
+      document.getElementById('sub-meta').textContent = `حالة الاشتراك: نشط${exp}`;
+      document.getElementById('kpi-answered').textContent = state.answeredIds.length;
+      document.getElementById('kpi-mock').textContent = state.lastMock ? `${state.lastMock}%` : '--';
+
+      if (state.examDate) {
+        const diff = Math.ceil((new Date(state.examDate) - new Date()) / (1000 * 60 * 60 * 24));
+        document.getElementById('kpi-days').textContent = diff >= 0 ? diff : 0;
+      }
+
+      const doneCount = state.schedule.filter(t => t.done).length;
+      const pct = state.schedule.length ? Math.round((doneCount / state.schedule.length) * 100) : 0;
+      document.getElementById('progress-label').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      const nextTask = state.schedule.find(t => !t.done);
+      document.getElementById('today-task').textContent = nextTask
+        ? nextTask.title
+        : (state.schedule.length ? 'أنهيت جميع مهام الجدول!' : 'ولّد جدولك من تبويب «الجدول» للبدء.');
+    }
+
+    function generateSchedule() {
+      const examDate = document.getElementById('exam-date').value;
+      const hours = Number(document.getElementById('daily-hours').value || 2);
+      const weak = document.getElementById('weak-section').value;
+      state.examDate = examDate;
+      localStorage.setItem('midad_exam_date', examDate);
+
+      state.schedule = [
+        { title: `مراجعة ${weak} (${hours} ساعة)`, done: false },
+        { title: 'حل 15 سؤالاً من بنك الأسئلة', done: false },
+        { title: 'تدريب استماع مع القارئ الصوتي', done: false },
+        { title: 'مراجعة الأخطاء وتدوين الملاحظات', done: false }
+      ];
+      localStorage.setItem('midad_schedule', JSON.stringify(state.schedule));
+      renderSchedule();
+      updateDashboard();
+    }
+
+    function toggleTask(idx) {
+      state.schedule[idx].done = !state.schedule[idx].done;
+      localStorage.setItem('midad_schedule', JSON.stringify(state.schedule));
+      renderSchedule();
+      updateDashboard();
+    }
+
+    function renderSchedule() {
+      const list = document.getElementById('schedule-list');
+      if (!state.schedule.length) {
+        list.innerHTML = '<p class="muted">لا يوجد جدول محفوظ بعد.</p>';
+        return;
+      }
+      list.innerHTML = state.schedule.map((t, i) => `
+        <div class="task-item ${t.done ? 'done' : ''}">
+          <span>${t.title}</span>
+          <button class="btn" onclick="toggleTask(${i})">${t.done ? 'إلغاء' : 'إتمام'}</button>
+        </div>
+      `).join('');
+    }
+
+    function getFilteredQuestions() {
+      const sec = document.getElementById('filter-section').value;
+      if (sec === 'ALL') return questions;
+      const filtered = questions.filter(q => q.section === sec);
+      return filtered.length ? filtered : questions;
+    }
+
+    function renderBankQuestion() {
+      const list = getFilteredQuestions();
+      const q = list[bankIndex % list.length];
+      const box = document.getElementById('bank-content');
+      box.innerHTML = `
+        <span class="pill">${q.section}</span>
+        <h3 style="direction:ltr; text-align:left; margin-bottom:0.8rem;">${q.prompt}</h3>
+        <div>
+          ${q.options.map((opt, idx) => `
+            <button class="option-btn" onclick="answerBank(${idx}, ${q.answer_index}, this)">${opt}</button>
+          `).join('')}
+        </div>
+        <div id="bank-explanation" class="muted" style="margin-top:0.5rem;"></div>
+      `;
+    }
+
+    function answerBank(idx, correctIdx, btn) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.option-btn').forEach((b, i) => {
+        b.disabled = true;
+        if (i === correctIdx) b.classList.add('correct');
+        if (i === idx && idx !== correctIdx) b.classList.add('wrong');
+      });
+      const list = getFilteredQuestions();
+      const q = list[bankIndex % list.length];
+      document.getElementById('bank-explanation').textContent = `الشرح: ${q.explanation || ''}`;
+
+      const key = `${q.section}:${q.prompt}`;
+      if (!state.answeredIds.includes(key)) {
+        state.answeredIds.push(key);
+        localStorage.setItem('midad_answered', JSON.stringify(state.answeredIds));
+        updateDashboard();
+      }
+    }
+
+    function nextBankQuestion() { bankIndex++; renderBankQuestion(); }
+    function prevBankQuestion() { bankIndex = Math.max(0, bankIndex - 1); renderBankQuestion(); }
+
+    function speakCurrentQuestion() {
+      if (!('speechSynthesis' in window)) return;
+      stopSpeech();
+      const list = getFilteredQuestions();
+      const q = list[bankIndex % list.length];
+      const utter = new SpeechSynthesisUtterance(q.prompt);
+      utter.lang = document.getElementById('tts-voice').value;
+      utter.rate = Number(document.getElementById('tts-rate').value);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function renderMockQuestions() {
+      const wrap = document.getElementById('mock-questions');
+      wrap.innerHTML = questions.map((q, qi) => `
+        <div class="card" style="margin-bottom:0.8rem;">
+          <span class="pill">${qi + 1}. ${q.section}</span>
+          <h4 style="direction:ltr; text-align:left; margin-bottom:0.6rem;">${q.prompt}</h4>
+          ${q.options.map((opt, oi) => `
+            <button class="option-btn ${mockAnswers[qi] === oi ? 'selected' : ''}" onclick="selectMockAnswer(${qi}, ${oi}, this)">${opt}</button>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function selectMockAnswer(qi, oi, btn) {
+      mockAnswers[qi] = oi;
+      btn.parentElement.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function startMock() {
+      mockAnswers = {};
+      mockSecondsLeft = 300;
+      document.getElementById('mock-result').textContent = '';
+      document.getElementById('mock-start-btn').disabled = true;
+      document.getElementById('mock-submit-btn').disabled = false;
+      renderMockQuestions();
+      clearInterval(mockTimerId);
+      mockTimerId = setInterval(() => {
+        mockSecondsLeft--;
+        const m = String(Math.floor(mockSecondsLeft / 60)).padStart(2, '0');
+        const s = String(mockSecondsLeft % 60).padStart(2, '0');
+        document.getElementById('mock-timer').textContent = `${m}:${s}`;
+        if (mockSecondsLeft <= 0) submitMock();
+      }, 1000);
+    }
+
+
+    async function submitMock() {
+  clearInterval(mockTimerId);
+  const startBtn = document.getElementById('mock-start-btn');
+  const submitBtn = document.getElementById('mock-submit-btn');
+  if (startBtn) startBtn.disabled = false;
+  if (submitBtn) submitBtn.disabled = true;
+
+  let correct = 0;
+  const total = Array.isArray(questions) ? questions.length : 0;
+
+  if (total > 0 && mockAnswers && typeof mockAnswers === 'object') {
+  questions.forEach((q, i) => {
+    const ans = Array.isArray(mockAnswers)
+      ? mockAnswers[i]
+      : (mockAnswers[q.id] ?? mockAnswers[i]);
+    if (ans !== undefined && ans !== null && Number(ans) === Number(q.answer_index)) {
+      correct++;
+    }
+  });
+}
+
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  state.lastMock = String(pct);
+  localStorage.setItem('midad_last_mock', state.lastMock);
+
+  const resultEl = document.getElementById('mock-result');
+  if (resultEl) {
+    resultEl.className = 'msg-box msg-ok';
+    resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — جاري حفظ المحاولة...`;
+  }
+
+  try {   
+    const sb = [window.supabaseClient, window.sb, window._supabase, typeof supabaseClient !== 'undefined' ? supabaseClient : null, window.supabase].find(c => c && typeof c.from === 'function');
+
+let email = state?.user?.email || state?.userEmail || window.userEmail || localStorage.getItem('midad_user_email') || localStorage.getItem('user_email') || localStorage.getItem('email') || '';
+
+
+
+
+    if (sb?.auth?.getSession) {
+      const { data: sessionData } = await sb.auth.getSession();
+      if (sessionData?.session?.user?.email) {
+        email = sessionData.session.user.email;
+      }
+    }
+if (!email && sb?.auth?.getUser) {
+  const { data: userData } = await sb.auth.getUser();
+  email = userData?.user?.email || '';
+}
+if (!email) {
+  if (resultEl) resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — سجّل دخولك لحفظ المحاولة.`;
+  return;
+}
+
+
+    if (sb && email) {
+      const { error } = await sb
+        .from('mock_attempts')
+        .insert({
+          user_email: email,
+          score: correct,
+          total: total
+        });
+
+      if (error) {
+        console.error('Supabase insert error:', error);
+        if (resultEl) {
+          resultEl.className = 'msg-box msg-warn';
+          resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — تعذر الحفظ السحابي: ${error.message}`;
+        }
+      } else {
+        if (resultEl) {
+          resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — تم حفظ المحاولة بنجاح.`;
+        }
+      }
+    } else if (resultEl) {
+      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — ناقص: ${!sb ? 'sb ' : ''}${!email ? 'email' : ''}`;
+
+    }
+  } catch (err) {
+    console.error('Submit mock error:', err);
+    if (resultEl) {
+      resultEl.className = 'msg-box msg-warn';
+      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — خطأ أثناء الإرسال: ${err?.message || err}`;
+
+    }
+  }
+
+  if (typeof updateDashboard === 'function') {
+    updateDashboard();
+  }
+}
+
+
+    if (state.examDate) document.getElementById('exam-date').value = state.examDate;
+    syncSession();
+  </script>
+</body>
+</html>
