@@ -888,13 +888,16 @@ window.addEventListener('unhandledrejection', e => { alert('PROMISE: ' + e.reaso
   let correct = 0;
   const total = Array.isArray(questions) ? questions.length : 0;
 
-  if (total > 0 && Array.isArray(mockAnswers)) {
-    questions.forEach((q, i) => {
-      if (mockAnswers[i] !== undefined && mockAnswers[i] === q.answer_index) {
-        correct++;
-      }
-    });
-  }
+  if (total > 0 && mockAnswers && typeof mockAnswers === 'object') {
+  questions.forEach((q, i) => {
+    const ans = Array.isArray(mockAnswers)
+      ? mockAnswers[i]
+      : (mockAnswers[q.id] ?? mockAnswers[i]);
+    if (ans !== undefined && ans !== null && Number(ans) === Number(q.answer_index)) {
+      correct++;
+    }
+  });
+}
 
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
   state.lastMock = String(pct);
