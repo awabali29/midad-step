@@ -875,8 +875,7 @@
         if (mockSecondsLeft <= 0) submitMock();
       }, 1000);
     }
-window.onerror = (msg, src, line) => { alert('ERR: ' + msg + ' @ ' + line); };
-window.addEventListener('unhandledrejection', e => { alert('PROMISE: ' + e.reason); });
+
 
     async function submitMock() {
   clearInterval(mockTimerId);
