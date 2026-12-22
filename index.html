@@ -926,7 +926,11 @@ if (!email && sb?.auth?.getUser) {
   const { data: userData } = await sb.auth.getUser();
   email = userData?.user?.email || '';
 }
-if (!email) email = 'guest@midad.local';
+if (!email) {
+  if (resultEl) resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — سجّل دخولك لحفظ المحاولة.`;
+  return;
+}
+
 
     if (sb && email) {
       const { error } = await sb
