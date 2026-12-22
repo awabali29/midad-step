@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<title>STEP MASTER | منصة الاستعداد لاختبار STEP</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>STEP <b>MASTER</b><small>LEARN · PRACTICE · SUCCEED</small></span></a>
+    <div class="side-label">القائمة الرئيسية</div>
+    <nav>
+      <button class="nav-link active" data-page="home"><span>▦</span> لوحة التحكم</button>
+      <button class="nav-link" data-page="learn"><span>▤</span> الدروس</button>
+      <button class="nav-link" data-page="practice"><span>◈</span> بنك الأسئلة</button>
+      <button class="nav-link" data-page="mock"><span>◷</span> الاختبارات المحاكية</button>
+      <button class="nav-link" data-page="library"><span>▧</span> المكتبة</button>
+      <button class="nav-link" data-page="progress"><span>⌁</span> تقدمي</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="side-tip"><b>هدفك 80–90+</b><p>الاستمرارية تصنع الفرق. تدرب كل يوم ولو قليلاً.</p></div>
+      <button class="nav-link" id="accountBtn"><span>◎</span> تسجيل الدخول</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+      <div class="breadcrumb">منصة الاستعداد لاختبار <b>STEP</b></div>
+      <div class="top-actions"><span class="status-dot"></span><span class="small-muted">نسخة تجريبية</span><button class="avatar" id="topAccount">ط</button></div>
+    </header>
+
+    <section class="page active" id="page-home">
+      <div class="welcome">
+        <div><div class="eyebrow">مرحباً بك في STEP MASTER</div><h1>رحلتك إلى <em>90+</em><br>تبدأ بخطوة.</h1><p>تعلم بذكاء، تدرب باستمرار، واكتشف مستواك مع كل اختبار.</p><button class="primary-btn" data-goto="learn">ابدأ التعلم <span>←</span></button></div>
+        <div class="hero-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-card"><span class="hero-card-label">YOUR NEXT STEP</span><strong>STEP</strong><div class="hero-line"></div><span class="hero-card-sub">PREPARE WITH PURPOSE</span></div><div class="floating f1">A+</div><div class="floating f2">EN</div></div>
+      </div>
+      <div class="section-heading"><div><span class="eyebrow">نظرة عامة</span><h2>مساحة تعلمك</h2></div><span class="muted">هدف الدورة: 80–90+</span></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-icon blue">▤</div><div><span>الدروس المتاحة</span><strong>24</strong><small>ضمن الخطة الأولية</small></div></article>
+        <article class="stat-card"><div class="stat-icon purple">◈</div><div><span>أسئلة التدريب</span><strong id="questionCount">12</strong><small>أسئلة تجريبية أولية</small></div></article>
+        <article class="stat-card"><div class="stat-icon green">✓</div><div><span>الأسئلة المجابة</span><strong id="answeredCount">0</strong><small>على هذا الجهاز</small></div></article>
+        <article class="stat-card"><div class="stat-icon orange">◎</div><div><span>دقة إجاباتك</span><strong id="accuracy">—</strong><small>تتحدث بعد التدريب</small></div></article>
+      </div>
+      <div class="content-grid">
+        <section class="panel"><div class="panel-head"><div><span class="eyebrow">ابدأ من هنا</span><h3>مسارات التعلم</h3></div><button class="text-btn" data-goto="learn">عرض الكل ←</button></div><div class="path-list">
+          <button class="path-item" data-goto="learn"><span class="path-icon p-blue">Aa</span><span><b>Grammar & Structure</b><small>القواعد وبناء الجمل</small></span><span class="arrow">←</span></button>
+          <button class="path-item" data-goto="learn"><span class="path-icon p-purple">文</span><span><b>Reading</b><small>فهم المقروء وتحليل النصوص</small></span><span class="arrow">←</span></button>
+          <button class="path-item" data-goto="learn"><span class="path-icon p-green">♫</span><span><b>Listening</b><small>فهم المحادثات والمقاطع</small></span><span class="arrow">←</span></button>
+        </div></section>
+        <section class="panel daily"><div class="panel-head"><div><span class="eyebrow">تدريب سريع</span><h3>اختبر معلوماتك</h3></div><span class="mini-pill">سؤال اليوم</span></div><p>اختر الإجابة الصحيحة في سؤال القواعد التالي.</p><div class="quick-q" dir="ltr">My brother usually _____ coffee in the morning.</div><div class="quick-options" id="quickOptions"></div><div id="quickFeedback" class="feedback" aria-live="polite"></div><button class="outline-btn full" data-goto="practice">انتقل إلى بنك الأسئلة</button></section>
+      </div>
+    </section>
+
+    <section class="page" id="page-learn"><div class="page-title"><span class="eyebrow">LEARNING PATHS</span><h1>الدروس التعليمية</h1><p>ابدأ بالأساسيات ثم انتقل إلى المهارات المتقدمة.</p></div><div class="course-grid" id="courseGrid"></div></section>
+    <section class="page" id="page-practice"><div class="page-title"><span class="eyebrow">QUESTION BANK</span><h1>بنك الأسئلة</h1><p>تدرب على أسئلة أصلية أُعدت لهذا النموذج، مع شرح الإجابة.</p></div><div class="filter-row"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="grammar">Grammar</button><button class="filter" data-filter="vocabulary">Vocabulary</button><button class="filter" data-filter="reading">Reading</button></div><div id="questionList" class="question-list"></div></section>
+    <section class="page" id="page-mock"><div class="page-title"><span class="eyebrow">MOCK EXAMS</span><h1>الاختبارات المحاكية</h1><p>تجربة تدريبية أولية. الاختبارات هنا ليست اختبار STEP الرسمي ولا تمثل الدرجة الرسمية.</p></div><div class="mock-card"><div class="mock-symbol">◷</div><div><h2>اختبار تحديد مستوى مصغر</h2><p>10 أسئلة تدريبية · نتيجة فورية · دون حفظ بيانات شخصية</p><div class="mock-tags"><span>Grammar</span><span>Vocabulary</span><span>Reading</span></div><button class="primary-btn" id="startMock">ابدأ الاختبار <span>←</span></button></div></div><div id="mockArea"></div></section>
+    <section class="page" id="page-library"><div class="page-title"><span class="eyebrow">OPEN LIBRARY</span><h1>المكتبة التعليمية</h1><p>مصادر مفتوحة وروابط خارجية. تحقق من ترخيص كل مادة قبل إعادة نشرها.</p></div><div class="resource-grid"><article class="resource-card"><span class="resource-type">OPEN EDUCATIONAL RESOURCE</span><h3>ORELT</h3><p>موارد لتعليم الإنجليزية تشمل وحدات وأنشطة قابلة للاستفادة وفق شروط الترخيص.</p><a href="https://www.col.org/" target="_blank" rel="noopener">زيارة المصدر ↗</a></article><article class="resource-card"><span class="resource-type">OPEN TEXTBOOK</span><h3>Open Textbook Library</h3><p>كتب تعليمية مفتوحة؛ راجع رخصة الكتاب المحدد قبل استخدامه.</p><a href="https://open.umn.edu/opentextbooks/" target="_blank" rel="noopener">زيارة المكتبة ↗</a></article><article class="resource-card"><span class="resource-type">ENGLISH PRACTICE</span><h3>British Council LearnEnglish</h3><p>تدريبات مجانية للقراءة والاستماع والقواعد. استخدم الرابط ولا تعِد نشر المواد دون إذن.</p><a href="https://learnenglish.britishcouncil.org/" target="_blank" rel="noopener">زيارة المصدر ↗</a></article><article class="resource-card"><span class="resource-type">LICENSE GUIDE</span><h3>Creative Commons</h3><p>تعرف على تراخيص CC وكيفية نسب الأعمال لأصحابها.</p><a href="https://creativecommons.org/share-your-work/cclicenses/" target="_blank" rel="noopener">شرح التراخيص ↗</a></article></div></section>
+    <section class="page" id="page-progress"><div class="page-title"><span class="eyebrow">YOUR PROGRESS</span><h1>تقدمي</h1><p>ملخص نشاطك التدريبي المسجل محلياً على هذا الجهاز.</p></div><div class="stats-grid"><article class="stat-card"><div class="stat-icon blue">◈</div><div><span>إجمالي الإجابات</span><strong id="progressAnswered">0</strong></div></article><article class="stat-card"><div class="stat-icon green">✓</div><div><span>الإجابات الصحيحة</span><strong id="progressCorrect">0</strong></div></article><article class="stat-card"><div class="stat-icon purple">◎</div><div><span>نسبة الدقة</span><strong id="progressAccuracy">—</strong></div></article></div><div class="panel progress-note"><h3>ماذا بعد؟</h3><p>واصل التدريب على المهارات التي تخطئ فيها. عند ربط قاعدة البيانات، يمكن نقل سجل التقدم إلى حساب الطالب ومزامنته بين الأجهزة.</p><button class="primary-btn" data-goto="practice">واصل التدريب ←</button></div></section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="authModal" hidden><div class="modal"><button class="close" id="closeModal">×</button><span class="eyebrow">STUDENT ACCOUNT</span><h2 id="authTitle">تسجيل الدخول</h2><p id="authDesc">ادخل إلى حسابك لمتابعة رحلتك التعليمية.</p><form id="authForm"><label>البريد الإلكتروني<input type="email" id="email" required placeholder="name@example.com"></label><label>كلمة المرور<input type="password" id="password" minlength="8" required placeholder="8 أحرف على الأقل"></label><label id="nameWrap" hidden>الاسم<input type="text" id="fullName" placeholder="اسم الطالب"></label><button class="primary-btn full" id="authSubmit" type="submit">تسجيل الدخول</button></form><div id="authMessage" class="feedback" aria-live="polite"></div><button class="switch-auth" id="switchAuth">ليس لديك حساب؟ أنشئ حساباً</button><p class="tiny">تسجيل الحسابات غير مفعّل حتى تضف إعدادات Supabase الخاصة بمشروعك.</p></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
