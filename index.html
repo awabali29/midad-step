@@ -952,7 +952,8 @@ if (!email) email = 'guest@midad.local';
     console.error('Submit mock error:', err);
     if (resultEl) {
       resultEl.className = 'msg-box msg-warn';
-      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — خطأ أثناء الإرسال.`;
+      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — خطأ أثناء الإرسال: ${err?.message || err}`;
+
     }
   }
 
