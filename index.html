@@ -906,8 +906,10 @@ window.addEventListener('unhandledrejection', e => { alert('PROMISE: ' + e.reaso
   }
 
   try {
-    const sb = window.supabaseClient || window.sb || window.supabase;
-    let email = state?.user?.email || '';
+    const sb = window.supabaseClient || window.sb || window.supabase || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+let email = state?.user?.email || state?.userEmail || localStorage.getItem('midad_user_email') || '';
+
+
 
     if (sb?.auth?.getSession) {
       const { data: sessionData } = await sb.auth.getSession();
