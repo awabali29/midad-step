@@ -520,7 +520,8 @@
     try {
       if (window.supabase && SUPABASE_URL.startsWith('http')) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
+      window.sb = sb;
+    }
     } catch (e) {
       console.error('Supabase init error:', e);
     }
