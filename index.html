@@ -875,21 +875,81 @@
       }, 1000);
     }
 
-    function submitMock() {
-      clearInterval(mockTimerId);
-      document.getElementById('mock-start-btn').disabled = false;
-      document.getElementById('mock-submit-btn').disabled = true;
-      let correct = 0;
-      questions.forEach((q, i) => {
-        if (mockAnswers[i] === q.answer_index) correct++;
-      });
-      const pct = Math.round((correct / questions.length) * 100);
-      state.lastMock = String(pct);
-      localStorage.setItem('midad_last_mock', state.lastMock);
-      document.getElementById('mock-result').className = 'msg-box msg-ok';
-      document.getElementById('mock-result').textContent = `نتيجتك: ${pct}% (${correct} من ${questions.length})`;
-      updateDashboard();
+    async function submitMock() {
+  clearInterval(mockTimerId);
+  const startBtn = document.getElementById('mock-start-btn');
+  const submitBtn = document.getElementById('mock-submit-btn');
+  if (startBtn) startBtn.disabled = false;
+  if (submitBtn) submitBtn.disabled = true;
+
+  let correct = 0;
+  const total = Array.isArray(questions) ? questions.length : 0;
+
+  if (total > 0 && Array.isArray(mockAnswers)) {
+    questions.forEach((q, i) => {
+      if (mockAnswers[i] !== undefined && mockAnswers[i] === q.answer_index) {
+        correct++;
+      }
+    });
+  }
+
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  state.lastMock = String(pct);
+  localStorage.setItem('midad_last_mock', state.lastMock);
+
+  const resultEl = document.getElementById('mock-result');
+  if (resultEl) {
+    resultEl.className = 'msg-box msg-ok';
+    resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — جاري حفظ المحاولة...`;
+  }
+
+  try {
+    const sb = window.supabaseClient || window.sb || window.supabase;
+    let email = state?.user?.email || '';
+
+    if (sb?.auth?.getSession) {
+      const { data: sessionData } = await sb.auth.getSession();
+      if (sessionData?.session?.user?.email) {
+        email = sessionData.session.user.email;
+      }
     }
+
+    if (sb && email) {
+      const { error } = await sb
+        .from('mock_attempts')
+        .insert({
+          user_email: email,
+          score: correct,
+          total: total
+        });
+
+      if (error) {
+        console.error('Supabase insert error:', error);
+        if (resultEl) {
+          resultEl.className = 'msg-box msg-warn';
+          resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — تعذر الحفظ السحابي: ${error.message}`;
+        }
+      } else {
+        if (resultEl) {
+          resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — تم حفظ المحاولة بنجاح.`;
+        }
+      }
+    } else if (resultEl) {
+      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — حُفظت محلياً فقط.`;
+    }
+  } catch (err) {
+    console.error('Submit mock error:', err);
+    if (resultEl) {
+      resultEl.className = 'msg-box msg-warn';
+      resultEl.textContent = `نتيجتك: ${pct}% (${correct} من ${total}) — خطأ أثناء الإرسال.`;
+    }
+  }
+
+  if (typeof updateDashboard === 'function') {
+    updateDashboard();
+  }
+}
+
 
     if (state.examDate) document.getElementById('exam-date').value = state.examDate;
     syncSession();
