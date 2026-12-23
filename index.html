@@ -654,7 +654,7 @@
   async function open() {
     await fetchBank();
     st = load() || {sec:0,i:0,ans:{},played:{},end:Date.now() + 90 * 60000};
-    save(); sx.hidden = false; document.body.style.overflow = 'hidden';
+    save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overflow = 'hidden';
     document.documentElement.requestFullscreen?.().catch(() => {});
     clearInterval(timer); timer = setInterval(tick, 1000); render();
   }
@@ -708,19 +708,32 @@
     };
     tick();
   }
-  const color = p => p >= 80 ? '#14642f' : p >= 50 ? '#5cc46b' : p >= 20 ? '#e6b800' : '#d32f2f';
+  const color = p => p >= 90 ? '#14642f' : p >= 80 ? '#2e9e4f' : p >= 70 ? '#6cc46b' : p >= 60 ? '#e6b800' : '#d32f2f';
+const grade = p => p >= 90 ? 'ممتاز' : p >= 80 ? 'جيد جداً' : p >= 70 ? 'جيد' : p >= 60 ? 'مقبول' : 'يحتاج تطوير';
 const logKey = () => 'sim_log_' + (window.currentUserId?.() || 'guest');
 const local = () => { try { return JSON.parse(localStorage.getItem(logKey())) || []; } catch (e) { return []; } };
 function report(score, total, d) {
-const pct = total ? Math.round(score / total * 100) : 0;
-const msg = pct >= 80 ? 'ما شاء الله، مبروك! 🎉 درجة رهيبة' : pct >= 60 ? 'أحسنت، يبغالك بس شوية تطوير' : 'مستواك كويس، بس تحتاج تستمر عشان تتطور';
-let h = `<div dir="rtl" style="text-align:center"><h2>${pct}% <small>(${score} من ${total})</small></h2><p>${msg}</p>`;
-if (!d) return h + '</div>';
-const parts = ['الاستماع', 'القراءة', 'القواعد'].map((name, i) => { const q = [...(d[i * 2] || []), ...(d[i * 2 + 1] || [])]; const r = q.filter(x => x.c === x.a).length; return {name, r, n: q.length, p: q.length ? Math.round(r / q.length * 100) : 0}; });
-h += '<div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">' + parts.map(x => `<div><svg width="92" height="92" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#8884" stroke-width="3.2"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${color(x.p)}" stroke-width="3.2" pathLength="100" stroke-dasharray="${x.p} 100" transform="rotate(-90 18 18)"/><text x="18" y="21" text-anchor="middle" font-size="8" fill="currentColor">${x.p}%</text></svg><div>${x.name}<br><small>${x.r} من ${x.n}</small></div></div>`).join('') + '</div>';
-const weak = [...parts].sort((a, b) => a.p - b.p)[0];
-return h + (weak.p < 80 ? `<p>أكثر قسم يحتاج تطوير: <b>${weak.name}</b></p>` : '') + '</div>';
+let pct = total ? Math.round(score / total * 100) : 0, parts = [];
+if (d) {
+parts = [['الاستماع', 20], ['القراءة', 40], ['القواعد', 30]].map(([name, w], i) => { const q = [...(d[i * 2] || []), ...(d[i * 2 + 1] || [])]; const r = q.filter(x => x.c === x.a).length; return {name, w, r, n: q.length, p: q.length ? Math.round(r / q.length * 100) : 0}; }).filter(x => x.n);
+const sum = parts.reduce((t, x) => t + x.w, 0);
+if (sum) pct = Math.round(parts.reduce((t, x) => t + x.p * x.w, 0) / sum);
 }
+const msg = pct >= 80 ? 'ما شاء الله، مبروك! 🎉 درجة رهيبة' : pct >= 60 ? 'أحسنت، يبغالك بس شوية تطوير' : 'مستواك كويس، بس تحتاج تستمر عشان تتطور';
+let h = `<div class="rp" dir="rtl"><p>درجتك التقريبية في الستيب</p><h2 style="font-size:3rem;margin:0;color:${color(pct)}">${pct}<small style="font-size:1rem"> / 100</small></h2><p><b>${grade(pct)}</b> · ${score} صح من ${total}</p><p>${msg}</p>`;
+h += parts.map((x, i) => `<div class="rp-ring" style="animation-delay:${.2 + i * .25}s"><svg width="170" height="170" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#8884" stroke-width="3"/><circle class="rp-arc" cx="18" cy="18" r="15.9" fill="none" stroke="${color(x.p)}" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${x.p} 100" transform="rotate(-90 18 18)"/><text x="18" y="20.5" text-anchor="middle" font-size="7" fill="currentColor">${x.p}%</text></svg><div><b>${x.name}</b> · ${grade(x.p)}<br><small>${x.r} من ${x.n}</small></div></div>`).join('');
+const weak = [...parts].sort((a, b) => a.p - b.p)[0];
+if (weak && weak.p < 80) h += `<p>أكثر قسم يحتاج تطوير: <b>${weak.name}</b></p>`;
+return h + '<p><small>الدرجة تقديرية بأوزان القراءة والقواعد والاستماع، بدون التحليل الكتابي.</small></p></div>';
+}
+function mistakes() {
+const seen = new Set(), out = [];
+local().forEach(a => (a.details || []).forEach((qs, s) => qs.forEach(x => { const k = (x.t || '') + x.q; if (seen.has(k)) return; seen.add(k); if (x.c !== x.a) out.push({...x, s}); })));
+document.getElementById('mistakes-list').innerHTML = out.length ? NAMES.map((n, s) => { const q = out.filter(x => x.s === s); return q.length ? `<details style="margin-bottom:10px"><summary dir="ltr">📁 ${n} (${q.length})</summary>${q.map((x, i) => `<div dir="ltr" style="text-align:left;margin:12px 0">${x.t ? `<p><i>${esc(x.t)}</i></p>` : ''}<p><b>${i + 1}. ${esc(x.q)}</b></p>${x.o.map((o, j) => `<div>${j === x.a ? '✅' : j === x.c ? '❌' : '▫️'} ${esc(o)}</div>`).join('')}</div>`).join('')}</details>` : ''; }).join('') : '<p class="muted">ما عندك أخطاء محفوظة. حل المحاكي وبتتجمع هنا.</p>';
+}
+document.getElementById('app-nav').insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="mistakes">مجلد الأخطاء</button>');
+document.getElementById('app-nav').lastElementChild.onclick = () => { switchAppTab('mistakes'); mistakes(); };
+document.getElementById('tab-mock').parentElement.insertAdjacentHTML('beforeend', '<div id="tab-mistakes" class="app-tab" style="display:none"><div class="card"><h3>مجلد الأخطاء</h3><div id="mistakes-list"></div></div></div>');
 const review = d => d.map((qs, s) => `<h4 dir="ltr">${NAMES[s]}</h4>` + qs.map((x, i) => `<div dir="ltr" style="text-align:left;margin-bottom:14px">${x.t && x.t !== qs[i - 1]?.t ? `<p><i>${esc(x.t)}</i></p>` : ''}<p><b>${i + 1}. ${esc(x.q)}</b></p>${x.o.map((o, j) => `<div>${j === x.a ? '✅' : j === x.c ? '❌' : '▫️'} ${esc(o)}</div>`).join('')}${x.c === null ? '<small>ما جاوبت</small>' : ''}</div>`).join('')).join('');
 async function history_() {
 const el = document.getElementById('sx-log'), mine = local();
@@ -741,8 +754,9 @@ clearInterval(timer); speechSynthesis.cancel();
 const details = NAMES.map((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZE[s]).map((q, i) => ({t: q.t, q: q.q, o: q.o, a: q.a, c: st.ans[s + '-' + i] ?? null})));
 const all = details.flat(), total = all.length, score = all.filter(x => x.c === x.a).length;
 try { localStorage.removeItem(key()); } catch (e) {}
-sx.innerHTML = `<main style="display:block;overflow:auto;padding:24px">${report(score, total, details)}<p id="sx-msg" dir="rtl" style="text-align:center">جاري الحفظ...</p><p style="text-align:center"><button id="sx-x">إغلاق</button></p></main>`;
-sx.querySelector('#sx-x').onclick = () => { sx.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); history_(); };
+sx.classList.add('res');
+sx.innerHTML = `<button id="sx-x" type="button">✕ الرئيسية</button><main style="display:block;overflow:auto;padding:64px 20px 24px">${report(score, total, details)}<p id="sx-msg" dir="rtl" style="text-align:center">جاري الحفظ...</p></main>`;
+sx.querySelector('#sx-x').onclick = () => { sx.hidden = true; sx.classList.remove('res'); document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); switchAppTab('dashboard'); history_(); };
 let msg = 'تعذر حفظ النتيجة في حسابك.', id = 'l' + Date.now();
 try {
 const email = (await window.sb.auth.getSession()).data.session.user.email;
@@ -807,7 +821,8 @@ document.querySelector('[data-tab="mock"]').addEventListener('click', history_);
           <label for="auth-password">كلمة المرور</label>
           <input type="password" id="auth-password" autocomplete="current-password" required minlength="6" placeholder="6 أحرف على الأقل" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;" id="auth-submit-btn">متابعة</button>
+        <label style="display:flex;gap:8px;align-items:center;margin-bottom:.8rem"><input type="checkbox" id="auth-remember" checked style="width:auto"> تذكرني</label>
+<button type="submit" class="btn btn-primary" style="width:100%;" id="auth-submit-btn">متابعة</button>
         <div id="auth-msg" class="msg-box"></div>
       </form>
     </div>
@@ -930,7 +945,8 @@ document.querySelector('[data-tab="mock"]').addEventListener('click', history_);
 
       const fail = (text) => { msg.className = 'msg-box msg-err'; msg.textContent = text; };
 
-      const res = await sb.auth.signInWithPassword({ email, password });
+      try { localStorage.setItem('midad_forget', document.getElementById('auth-remember').checked ? '' : '1'); document.cookie = 'midad_alive=1; path=/; SameSite=Lax'; } catch (e) {}
+const res = await sb.auth.signInWithPassword({ email, password });
       if (res.error) {
         if (/not confirmed/i.test(res.error.message)) return fail('أكد إيميلك أولاً من الرابط المرسل إليك، وشيك على البريد غير المرغوب.');
         const up = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
@@ -1781,6 +1797,16 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
     btn.disabled = false;
   };
 })();
+</script>
+<style>
+#sx.res{background:var(--bg-dark);color:var(--text-main)} #sx.res main{background:transparent}
+#sx.res #sx-x{position:absolute;top:14px;right:14px;z-index:2;background:var(--bg-card);border:1px solid var(--border-soft);border-radius:10px;padding:8px 14px}
+.rp{text-align:center}.rp-ring{margin:18px 0;animation:rp-up .6s both}.rp-arc{animation:rp-draw 1.3s .4s ease both}
+@keyframes rp-up{from{opacity:0;transform:translateY(24px)}}@keyframes rp-draw{from{stroke-dasharray:0 100}}
+@media (prefers-reduced-motion:reduce){.rp-ring,.rp-arc{animation:none}}
+</style>
+<script>
+(() => { try { if (localStorage.getItem('midad_forget') === '1' && !document.cookie.includes('midad_alive=1')) sb.auth.signOut({ scope: 'local' }); } catch (e) {} })();
 </script>
 </body>
 </html>
