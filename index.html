@@ -1634,14 +1634,24 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   </script>
   <script>
     (() => {
-      const base = showView;
-      showView = id => { base(id); if (id !== 'landing-view' && history.state?.v !== id) history.pushState({ v: id }, ''); };
-      addEventListener('popstate', () => {
-        const wrap = document.getElementById('pt-wrap');
-        if (wrap && !wrap.hidden) document.getElementById('pt-close').click();
-        else base('landing-view');
-      });
-      if (sb) sb.auth.onAuthStateChange((_e, s) => {
+      const base = showView, baseTab = switchAppTab, $ = id => document.getElementById(id);
+const sub = () => !!(currentUser && activeSubscription);
+const cur = () => ({ v: document.querySelector('.view.active')?.id, t: document.querySelector('#app-nav .nav-btn.active')?.dataset.tab });
+const home = () => sub() ? { v: 'app-view', t: 'dashboard' } : { v: 'landing-view', t: 'dashboard' };
+const push = () => { const c = cur(); if (JSON.stringify(history.state) !== JSON.stringify(c)) history.pushState(c, ''); };
+let guarded = false;
+showView = id => { base(id); if (id === 'app-view' && !guarded) { guarded = true; history.replaceState(cur(), ''); history.pushState(cur(), ''); } else push(); };
+switchAppTab = t => { baseTab(t); if (cur().v === 'app-view') push(); };
+addEventListener('popstate', e => {
+const wrap = $('pt-wrap'), sx = $('sx');
+if (wrap && !wrap.hidden) return $('pt-close').click();
+if (sx && !sx.hidden) { history.pushState(cur(), ''); const b = sx.querySelector('#sx-back, #sx-quit'); if (b && !sx.querySelector('.sx-ask')) b.click(); return; }
+let c = e.state;
+if (!c || c.v === 'test' || (sub() && c.v !== 'app-view')) c = home();
+base(c.v); if (c.v === 'app-view') baseTab(c.t || 'dashboard');
+if (c.v === home().v && (c.v !== 'app-view' || c.t === 'dashboard')) history.pushState(c, '');
+});
+if (sb) sb.auth.onAuthStateChange((_e, s) => {
         const b = document.querySelector('#landing-view .hero .btn');
         if (b) b.textContent = s?.user ? 'دخول الدورة' : 'ابدأ الآن';
       });
@@ -1950,7 +1960,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
 <script>
 (() => {
   const $ = id => document.getElementById(id), names = ['الاستماع', 'القراءة', 'القواعد'];
-  $('tab-dashboard').insertAdjacentHTML('beforeend', '<div class="card" style="margin-top:1rem"><h3>جدولك</h3><p class="muted" id="pl-note">حدد موعد اختبارك فوق.</p><button type="button" class="btn btn-primary" id="pl-pdf">حفظ PDF</button><div id="schedule-list"></div></div>');
+  $('tab-dashboard').insertAdjacentHTML('beforeend', '<div class="card" style="margin-top:1rem"><h3>مهام اليوم وجدولك</h3><p class="muted" id="pl-note">حدد موعد اختبارك فوق.</p><button type="button" class="btn btn-primary" id="pl-pdf">حفظ PDF</button><div id="schedule-list"></div></div>');
   let sig = '';
   async function plan(date) {
     let order = [0, 1, 2], level = false;
@@ -1962,12 +1972,15 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const n = Math.min(120, Math.round((new Date(date + 'T00:00') - today) / 864e5));
     let done = {}; try { done = JSON.parse(localStorage.getItem('midad_done_' + currentUser.id)) || {}; } catch (e) {}
-    (state.schedule || []).forEach(t => { if (t.day) done[t.day] = t.done; });
+    (state.schedule || []).forEach(t => { if (t.c) done[t.day] = t.c; });
     try { localStorage.setItem('midad_done_' + currentUser.id, JSON.stringify(done)); } catch (e) {}
     const cycle = [0, 1, 0, 2, 0, 1, 3];
     state.schedule = Array.from({ length: Math.max(0, n) }, (_, i) => {
       const x = new Date(today.getTime() + i * 864e5), day = x.toLocaleDateString('en-CA'), k = cycle[i % 7];
-      return { day, done: !!done[day], title: x.toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long', day: 'numeric', month: 'long' }) + ': ' + (k === 3 ? 'محاكي كامل ومراجعة أخطائك' : names[order[k]] + ' + 15 سؤال من البنك') };
+      const focus = k === 3 ? 'محاكي كامل' : names[order[k]];
+      const tasks = k === 3 ? ['حل محاكي كامل', 'مراجعة أخطاء المحاكي'] : ['مراجعة ' + focus, '15 سؤال من بنك الأسئلة', 'مراجعة أخطائك'];
+      const c = tasks.map((_, j) => Array.isArray(done[day]) && !!done[day][j]);
+      return { day, focus, tasks, c, done: c.every(Boolean), title: x.toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long', day: 'numeric', month: 'long' }) };
     });
     state.examDate = date;
     try { localStorage.setItem('midad_schedule', JSON.stringify(state.schedule)); localStorage.setItem('midad_exam_date', date); } catch (e) {}
@@ -1985,11 +1998,13 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   $('pl-pdf').onclick = () => {
     if (!state.schedule.length) return;
     $('pp')?.remove();
-    document.body.insertAdjacentHTML('beforeend', '<div id="pp"><h2>جدول مذاكرتي - مِداد</h2>' + state.schedule.map(t => '<p>' + (t.done ? '[تم] ' : '[ ] ') + t.title + '</p>').join('') + '</div>');
+    const logo = document.querySelector('.brand-badge img.logo-light').src;
+    document.body.insertAdjacentHTML('beforeend', '<div id="pp"><header><img src="' + logo + '"><div><h2>مِداد | ستيب</h2><p>جدول مذاكرتي، موعد الاختبار: ' + state.examDate + '</p></div></header><table><thead><tr><th>اليوم</th><th>التركيز</th><th>المهام</th><th>تم</th></tr></thead><tbody>' + state.schedule.map(t => '<tr><td>' + t.title + '</td><td>' + t.focus + '</td><td>' + t.tasks.join('<br>') + '</td><td>' + (t.done ? '✓' : '') + '</td></tr>').join('') + '</tbody></table></div>');
     document.body.classList.add('pp'); addEventListener('afterprint', () => document.body.classList.remove('pp'), { once: true }); print();
   };
   // أيقونات مداد بدل الإيموجي
   const I = { '🔥': 'M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 2 2 2 2 2s2-3 1-7z', '🌴': 'M12 21c0-5 0-8 1-11M13 10C10 6 6 7 4 10M13 10c3-4 6-3 8 0M13 10c-1-4 1-6 4-7M13 10c-2-4-5-5-7-4', '🔒': 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', '📖': 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14', '🎧': 'M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z', '✍': 'M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3', '📁': 'M3 6h6l2 2h10v11H3z', '📈': 'M4 4v16h16M7 15l4-4 3 2 5-6', '⏳': 'M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9', '⚑': 'M6 21V4h12l-3 4 3 4H6', '✓': 'M5 13l4 4L19 7', '✅': 'M5 13l4 4L19 7', '✕': 'M6 6l12 12M18 6L6 18', '❌': 'M6 6l12 12M18 6L6 18', '🎯': 'M12 3a9 9 0 100 18 9 9 0 000-18zm0 5a4 4 0 100 8 4 4 0 000-8z', '🔊': 'M4 10v4h4l5 4V6l-5 4zM16 9c2 2 2 4 0 6', '🤍': 'M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z', '👋': '', '👏': '', '🎉': '' };
+  const C = { '🔥': '#f97316', '🌴': '#22a35a', '🔒': '#e6a700', '📖': '#3b82f6', '🎧': '#8b5cf6', '✍': '#ec4899', '📁': '#f5b301', '📈': '#12a9c9', '⏳': '#a855f7', '⚑': '#ef4444', '✓': '#16a34a', '✅': '#16a34a', '❌': '#ef4444', '🎯': '#ef4444', '🔊': '#12a9c9', '🤍': '#ec4899' };
   const re = new RegExp('(' + Object.keys(I).join('|') + ')\\uFE0F?', 'u');
   const fix = root => {
     const w = document.createTreeWalker(root, 4), all = [];
@@ -1999,7 +2014,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
       while (n && (m = n.data.match(re))) {
         const hit = n.splitText(m.index), rest = hit.splitText(m[0].length), head = !!n.parentElement.closest('#sub-tools h3') && (m[1] === '🔥' || m[1] === '⏳');
         if (head || !I[m[1]] || n.parentElement.closest('option,svg')) hit.remove();
-        else { const e = document.createElement('span'); e.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="' + I[m[1]] + '"/></svg>'; hit.replaceWith(e); }
+        else { const e = document.createElement('span'); e.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="' + I[m[1]] + '"/></svg>'; if (C[m[1]]) e.style.color = C[m[1]]; hit.replaceWith(e); }
         n = rest;
       }
     });
@@ -2008,6 +2023,56 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   const k = $('kpi-streak')?.previousElementSibling; if (k) k.textContent = 'أيام المذاكرة المتتالية';
   fix(document.body);
   new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? m.target.parentElement && fix(m.target.parentElement) : fix(m.target))).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<style>
+#pt-box{justify-content:safe center;min-height:100dvh;box-sizing:border-box}
+.tk label{display:flex;gap:.6rem;align-items:center;padding:.4rem 0;cursor:pointer}.tk input{width:20px;height:20px;margin:0;flex:none;accent-color:#7c2fb0}
+.tk{border-top:1px solid var(--border-soft);padding:.6rem 0}.tk summary{cursor:pointer;font-weight:700}
+#pp,#pp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#pp header{display:flex;gap:12px;align-items:center;border-bottom:4px solid #12a9c9;margin-bottom:12px}#pp header img{height:80px}#pp h2{color:#5b2287;margin:0}
+#pp table{width:100%;border-collapse:collapse;font-size:12px}#pp th{background:#5b2287;color:#fff}#pp th,#pp td{border:1px solid #c9b6dc;padding:7px;text-align:right}#pp tbody tr:nth-child(even){background:#f4eefa}#pp tr{break-inside:avoid}
+#pen{position:fixed;z-index:3000;pointer-events:none}#pen svg{position:absolute;left:50%;bottom:92%;width:34%;transform:translateX(-50%);transform-origin:bottom}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  // يوم كامل = كل مهامه
+  renderSchedule = () => {
+    const box = $('schedule-list'); if (!box) return;
+    const today = new Date().toLocaleDateString('en-CA');
+    box.innerHTML = state.schedule.filter(t => t.tasks).map(t => '<details class="tk"' + (t.day === today ? ' open' : '') + '><summary>' + (t.day === today ? 'اليوم، ' : '') + t.title + ' · ' + t.focus + (t.done ? ' ✅' : '') + '</summary>' + t.tasks.map((n, j) => '<label><input type="checkbox" data-d="' + t.day + '" data-j="' + j + '"' + (t.c[j] ? ' checked' : '') + '> ' + n + '</label>').join('') + '</details>').join('');
+  };
+  $('schedule-list').onchange = e => {
+    const t = state.schedule.find(x => x.day === e.target.dataset.d); if (!t) return;
+    t.c[e.target.dataset.j] = e.target.checked; t.done = t.c.every(Boolean);
+    try {
+      const k = 'midad_done_' + currentUser.id, all = JSON.parse(localStorage.getItem(k)) || {};
+      all[t.day] = t.c; localStorage.setItem(k, JSON.stringify(all)); localStorage.setItem('midad_schedule', JSON.stringify(state.schedule));
+    } catch (err) {}
+    renderSchedule(); updateDashboard();
+  };
+  $('today-task').closest('.card').hidden = true;
+  // الأسئلة الشائعة والتواصل للمشترك
+  $('app-nav').insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="help">الأسئلة والتواصل</button>');
+  $('tab-dashboard').parentElement.insertAdjacentHTML('beforeend', '<div id="tab-help" class="app-tab" style="display:none"></div>');
+  ['.faq', '.social'].forEach(q => { const n = document.querySelector('#landing-view ' + q) || document.querySelector(q); if (n) $('tab-help').appendChild(n.cloneNode(true)); });
+  $('app-nav').lastElementChild.onclick = () => switchAppTab('help');
+  // حركة القلم
+  const brand = document.querySelector('.brand');
+  const go = () => { if (currentUser && activeSubscription) { showView('app-view'); switchAppTab('dashboard'); } else showView('landing-view'); scrollTo(0, 0); };
+  brand.onclick = () => {
+    const badge = $('brand-icon'), img = [...badge.querySelectorAll('img')].find(i => i.offsetWidth);
+    if ($('pen') || !img || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+    const r = img.getBoundingClientRect(), pen = document.createElement('div');
+    pen.id = 'pen'; pen.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    pen.innerHTML = '<svg viewBox="0 0 24 60"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#12a9c9"/><stop offset="1" stop-color="#7c2fb0"/></linearGradient></defs><path fill="url(#pg)" d="M4 60V10Q4 1 12 1t8 9v50z"/><path fill="none" stroke="#fff" stroke-width="2" d="M17 12v26M4 49h16M4 54h16"/></svg>';
+    pen.appendChild(img.cloneNode()).style.cssText = 'width:100%;height:100%;object-fit:contain';
+    document.body.appendChild(pen); badge.style.visibility = 'hidden';
+    const t = { duration: 900, easing: 'ease-in-out' };
+    pen.firstChild.animate([{ transform: 'translateX(-50%) scaleY(0)' }, { transform: 'translateX(-50%) scaleY(1)', offset: .45 }, { transform: 'translateX(-50%) scaleY(1)', offset: .65 }, { transform: 'translateX(-50%) scaleY(0)' }], t);
+    pen.animate([{ transform: 'none' }, { transform: `translateY(${r.height}px)`, offset: .45 }, { transform: `translateY(${r.height}px)`, offset: .65 }, { transform: 'none' }], t).onfinish = () => { pen.remove(); badge.style.visibility = ''; go(); };
+  };
 })();
 </script>
 </body>
