@@ -1179,6 +1179,7 @@
     #profile-box { width: min(380px, 100%); display: grid; gap: 0.6rem; }
     #profile-box input, #profile-box select { width: 100%; padding: 0.7rem; border-radius: 12px; border: 1px solid var(--border-soft); background: var(--bg-card-2); color: var(--text-main); font: inherit; }
   </style>
+  <div id="hello" role="status" hidden></div>
   <div id="account-menu" hidden>
     <p><strong id="acc-name"></strong></p>
     <p class="muted" id="acc-info" style="white-space:pre-line; margin:0.4rem 0 0.8rem;"></p>
@@ -1191,7 +1192,7 @@
       <label for="pf-name">الاسم</label><input id="pf-name" autocomplete="name" required />
       <label for="pf-gender">الجنس</label>
       <select id="pf-gender" required><option value="">اختر</option><option>ذكر</option><option>أنثى</option></select>
-      <label for="pf-phone">رقم الجوال</label><input id="pf-phone" type="tel" dir="ltr" autocomplete="tel" pattern="\+?[0-9 ]{9,15}" required />
+      <label for="pf-phone">رقم الجوال</label><input id="pf-phone" type="tel" dir="ltr" autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="10 أرقام" placeholder="05XXXXXXXX" oninput="this.value=this.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,10)" required />
       <button class="btn btn-primary" type="submit">حفظ</button>
       <button class="btn btn-ghost" type="button" id="pf-later">لاحقاً</button>
       <p class="msg-box msg-err" id="pf-msg"></p>
@@ -1204,7 +1205,9 @@
       const btn = document.createElement('button');
       btn.id = 'account-btn'; btn.type = 'button'; btn.hidden = true; btn.setAttribute('aria-label', 'حسابي');
       document.querySelector('.header-left').appendChild(btn);
-      let user = null, skipped = false;
+      let user = null, skipped = false, greeted = null;
+      // شخصية طالب أو طالبة حسب الجنس
+      const avatar = g => `<svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#dbeafe"/>${g === 'أنثى' ? '<path d="M13 52V30C13 4 51 4 51 30v22z" fill="#5b2287"/>' : ''}<path d="M12 64c2-24 38-24 40 0z" fill="#3b4fc4"/><circle cx="32" cy="30" r="14" fill="#f2c29b"/>${g === 'أنثى' ? '<path d="M18 28c2-18 26-18 28 0-10-1-17-5-20-9-1 5-4 8-8 9z" fill="#5b2287"/>' : '<path d="M17 29C13 9 51 9 47 29c-3-9-8-8-15-9-7 1-12 0-15 9z" fill="#3a2415"/>'}<circle cx="27" cy="31" r="1.8" fill="#222"/><circle cx="37" cy="31" r="1.8" fill="#222"/><path d="M27 37q5 4 10 0" fill="none" stroke="#222" stroke-width="1.8" stroke-linecap="round"/></svg>`;
       const openForm = () => {
         const m = user.user_metadata || {};
         $('pf-name').value = m.full_name || ''; $('pf-gender').value = m.gender || ''; $('pf-phone').value = m.phone || '';
@@ -1213,9 +1216,11 @@
       const show = u => {
         const isNew = u?.id !== user?.id;
         user = u || null; btn.hidden = !user;
+        if (!user) greeted = null;
         if (!user) { $('account-menu').hidden = $('profile-wrap').hidden = true; skipped = false; return; }
         const m = user.user_metadata || {};
-        btn.textContent = (m.full_name || user.email).charAt(0).toUpperCase();
+        btn.innerHTML = avatar(m.gender);
+        if (m.full_name && greeted !== user.id) { greeted = user.id; const t = $('hello'); t.textContent = `أهلاً ${m.full_name}!`; t.hidden = false; setTimeout(() => { t.hidden = true; }, 4000); }
         $('acc-name').textContent = m.full_name || 'حسابي';
         $('acc-info').textContent = [user.email, m.gender && 'الجنس: ' + m.gender, m.phone && 'الجوال: ' + m.phone].filter(Boolean).join('\n');
         if (isNew && !m.full_name && !skipped) openForm();
@@ -1240,6 +1245,19 @@
     #pt-box fieldset { border: none; margin: 1rem 0; direction: ltr; text-align: left; }
     #pt-box label { display: block; padding: 0.3rem 0; cursor: pointer; }
     #pt-open[hidden], #pt-wrap[hidden] { display: none; }
+  </style>
+  <style>
+    #account-btn { padding: 0; background: none; overflow: hidden; }
+    #hello { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 80; background: linear-gradient(120deg,#3b4fc4,#7c2fb0); color: #fff; padding: 0.7rem 1.4rem; border-radius: 999px; font-weight: 700; white-space: nowrap; animation: fadeIn 0.3s ease; }
+    #hello[hidden] { display: none; }
+    #pt-wrap { background: var(--bg-dark); padding: 0; }
+    #pt-box { max-width: 1100px; min-height: 100%; border: none; border-radius: 0; background: transparent; padding: 1.5rem 1rem 3rem; }
+    #pt-box fieldset { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 14px; padding: 0.8rem 1rem; }
+    #pt-box legend { font-weight: 600; float: left; width: 100%; }
+    #pt-box legend + label { clear: both; }
+    .pt-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; direction: ltr; text-align: left; margin-top: 1.5rem; align-items: start; }
+    .pt-passage { position: sticky; top: 0.5rem; max-height: 90vh; overflow: auto; background: var(--bg-card-2); border-radius: 14px; padding: 1rem; line-height: 1.9; }
+    @media (max-width: 700px) { .pt-split { grid-template-columns: 1fr; } .pt-passage { max-height: 34vh; z-index: 2; } }
   </style>
   <button class="btn btn-primary" type="button" id="pt-open" hidden>حدد مستواك</button>
   <div id="pt-wrap" hidden><form id="pt-box"><h3>اختبار تحديد المستوى</h3><div id="pt-qs"></div><p id="pt-result" aria-live="polite" style="margin-bottom:0.8rem;"></p>
@@ -1303,17 +1321,18 @@
         let n = 0;
         $('pt-qs').innerHTML = `<h4>القسم ${step + 1} من 3: ${s.name}</h4>` + s.groups.map(([text, qs], g) => {
           const head = s.audio ? `<p><button type="button" class="btn" data-play="${g}">▶ تشغيل المقطع ${g + 1}</button></p>` : text && `<p dir="ltr" style="text-align:left;margin-top:1rem;">${text}</p>`;
-          return head + qs.map(line => {
+          const body = qs.map(line => {
             const [q, ...opts] = line.split('|'), i = n++;
             const mixed = opts.map((o, j) => [o, j]).sort(() => Math.random() - 0.5);
             return `<fieldset><legend>${i + 1}. ${q}</legend>${mixed.map(([o, j]) => `<label><input type="radio" name="q${i}" value="${j}" required> ${o}</label>`).join('')}</fieldset>`;
           }).join('');
+          return step === 1 ? `<div class="pt-split"><div class="pt-passage">${text}</div><div>${body}</div></div>` : head + body;
         }).join('');
         $('pt-wrap').scrollTop = 0;
       };
       $('pt-qs').onclick = e => { const g = e.target.dataset.play; if (g !== undefined) speak(L[g][0]); };
-      const close = () => { speechSynthesis.cancel(); $('pt-wrap').hidden = true; };
-      $('pt-open').onclick = () => { if (step > 2 || !$('pt-qs').innerHTML) { step = 0; scores = []; $('pt-submit').hidden = false; render(); } $('pt-wrap').hidden = false; };
+      const close = () => { document.body.style.overflow = ''; speechSynthesis.cancel(); $('pt-wrap').hidden = true; };
+      $('pt-open').onclick = () => { if (step > 2 || !$('pt-qs').innerHTML) { step = 0; scores = []; $('pt-submit').hidden = false; render(); } $('pt-wrap').hidden = false; document.body.style.overflow = 'hidden'; };
       $('pt-close').onclick = close;
       $('pt-box').onsubmit = e => {
         e.preventDefault(); speechSynthesis.cancel();
