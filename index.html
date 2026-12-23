@@ -602,594 +602,138 @@
 
       <!-- Mock Exam -->
       <div id="tab-mock" class="app-tab" style="display:none;">
-        <style>
-          .sim-shell {
-            --sim-blue: #0d8ed9;
-            --sim-blue-dark: #096ca8;
-            --sim-bg: #eef2f6;
-            --sim-border: #cbd5e1;
-            border: 1px solid var(--sim-border);
-            border-radius: 10px;
-            overflow: hidden;
-            background: #ffffff;
-            color: #0f172a;
-            font-family: system-ui, -apple-system, 'Tajawal', sans-serif;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
-            margin-top: 0.5rem;
-          }
-          .sim-topbar {
-            background: var(--sim-blue);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 18px;
-            flex-wrap: wrap;
-          }
-          .sim-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 16px;
-          }
-          .sim-badge {
-            background: rgba(255, 255, 255, 0.22);
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-          }
-          .sim-meta {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 13.5px;
-            flex-wrap: wrap;
-          }
-          .sim-timer-box {
-            background: rgba(255, 255, 255, 0.16);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-          }
-          .sim-font {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-          }
-          .sim-font select {
-            border-radius: 5px;
-            border: 1px solid rgba(255,255,255,0.45);
-            padding: 2px 6px;
-            background: #ffffff;
-            color: #0f172a;
-            font-size: 13px;
-            cursor: pointer;
-          }
-          .sim-subbar {
-            background: #33a3e6;
-            color: #ffffff;
-            padding: 6px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-            gap: 10px;
-            flex-wrap: wrap;
-          }
-          .sim-body {
-            display: grid;
-            grid-template-columns: 1fr 1.15fr;
-            min-height: 440px;
-            background: #ffffff;
-          }
-          .sim-body.no-left {
-            grid-template-columns: 1fr;
-          }
-          .sim-pane {
-            padding: 26px;
-            background: #ffffff;
-            color: #0f172a;
-          }
-          .sim-left {
-            border-right: 3px solid var(--sim-blue);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            background: #f8fafc;
-          }
-          .sim-audio-card {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-          }
-          .sim-audio-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--sim-blue-dark);
-          }
-          .sim-passage {
-            font-size: var(--sim-fs, 16px);
-            line-height: 1.85;
-            color: #1e293b;
-            max-height: 390px;
-            overflow-y: auto;
-            padding-right: 8px;
-          }
-          .sim-q-num {
-            color: #64748b;
-            font-size: 13.5px;
-            font-weight: 700;
-            margin-bottom: 10px;
-            text-align: right;
-            direction: rtl;
-          }
-          .sim-q-text {
-            font-size: var(--sim-fs, 16px);
-            font-weight: 600;
-            margin-bottom: 20px;
-            line-height: 1.65;
-            color: #0f172a;
-          }
-          .sim-options {
-            display: grid;
-            gap: 11px;
-          }
-          .sim-opt {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 12px 15px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 8px;
-            cursor: pointer;
-            background: #f8fafc;
-            color: #0f172a;
-            font-size: var(--sim-fs, 16px);
-            transition: border-color 0.15s ease, background 0.15s ease;
-          }
-          .sim-opt:hover {
-            border-color: var(--sim-blue);
-            background: #f0f9ff;
-          }
-          .sim-opt.selected {
-            border-color: var(--sim-blue);
-            background: #e0f2fe;
-            font-weight: 600;
-          }
-          .sim-opt.correct {
-            border-color: #16a34a;
-            background: #dcfce7;
-          }
-          .sim-opt.wrong {
-            border-color: #dc2626;
-            background: #fee2e2;
-          }
-          .sim-explain {
-            margin-top: 14px;
-            padding: 12px 14px;
-            border-radius: 8px;
-            background: #f1f5f9;
-            border-right: 4px solid var(--sim-blue);
-            font-size: 14px;
-            color: #1e293b;
-            direction: rtl;
-            text-align: right;
-            line-height: 1.7;
-          }
-          .sim-footer {
-            background: var(--sim-blue);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 18px;
-            flex-wrap: wrap;
-          }
-          .sim-btn {
-            border: 0;
-            border-radius: 6px;
-            padding: 8px 16px;
-            cursor: pointer;
-            font-weight: 700;
-            font-size: 14px;
-          }
-          .sim-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-          }
-          .sim-btn-primary {
-            background: #ffffff;
-            color: var(--sim-blue-dark);
-          }
-          .sim-btn-outline {
-            background: transparent;
-            color: #ffffff;
-            border: 1.5px solid rgba(255, 255, 255, 0.8);
-          }
-          .sim-btn-audio {
-            background: var(--sim-blue);
-            color: #ffffff;
-          }
-          .sim-actions {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-          }
-          .sim-qnav {
-            padding: 12px 18px;
-            background: #f1f5f9;
-            border-top: 1px solid #cbd5e1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            max-height: 110px;
-            overflow-y: auto;
-          }
-          .sim-dot {
-            width: 28px;
-            height: 26px;
-            border-radius: 5px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #334155;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            padding: 0;
-          }
-          .sim-dot.answered {
-            background: #bae6fd;
-            border-color: var(--sim-blue);
-            color: #0c4a6e;
-          }
-          .sim-dot.active {
-            background: var(--sim-blue);
-            border-color: var(--sim-blue-dark);
-            color: #ffffff;
-          }
-          .sim-result-box {
-            margin: 16px 18px;
-            padding: 18px;
-            border-radius: 10px;
-            background: #f0f9ff;
-            border: 1.5px solid var(--sim-blue);
-            direction: rtl;
-            text-align: right;
-            display: none;
-          }
-          @media (max-width: 820px) {
-            .sim-body { grid-template-columns: 1fr; }
-            .sim-left { border-right: 0; border-bottom: 3px solid var(--sim-blue); }
-          }
-        </style>
+<div class="card"><h3>محاكي STEP</h3><p class="muted">6 أقسام بالترتيب: استماع ثم قراءة ثم قواعد. بعد تسليم القسم ما بتقدر ترجع ليه.</p><button type="button" class="btn btn-primary" id="sx-start">ابدأ المحاكي</button></div>
+<style>
+#sx{position:fixed;inset:0;z-index:2000;background:#eef2f6;color:#0f172a;display:flex;flex-direction:column;height:100dvh;direction:ltr;text-align:left}#sx[hidden]{display:none}
+#sx header{background:#1c5fc4;color:#fff;padding:10px 24px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#sx .sx-l{display:flex;gap:16px;align-items:center}#sx .sx-logo{font-size:28px;font-weight:700}#sx .sx-r{display:flex;flex-direction:column;align-items:flex-end}
+#sx button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}#sx button:disabled{opacity:.4;cursor:default}
+#sx .sx-sub{background:#3d91da;color:#fff;padding:12px 24px;display:flex;justify-content:space-between}#sx select{width:auto;margin:0;padding:2px 8px;background:#fff;color:#0f172a}
+#sx main{flex:1;min-height:0;display:flex;background:#f7f7f9}#sx main>div{flex:1;overflow:auto;padding:36px 44px;line-height:1.8}
+#sx main>div+div{border-left:10px solid #2466c9}
+#sx .sx-player{display:flex;align-items:center;gap:12px}#sx progress{flex:1;height:5px}
+#sx section{margin-bottom:32px}#sx section small{color:#6b7280}#sx section p{margin:4px 0 24px}
+#sx main label{display:flex;gap:18px;align-items:center;margin:18px 0;cursor:pointer}#sx input[type=radio]{width:20px;height:20px;margin:0;flex:none}
+#sx footer{background:#1c5fc4;color:#fff;display:flex;justify-content:space-between}#sx footer button{padding:18px 32px;font-weight:700}
+@media(max-width:700px){#sx main{flex-direction:column}#sx main>div{padding:16px}#sx main>div+div{border-left:0;border-top:8px solid #2466c9}#sx header{padding:8px;font-size:13px}}
+</style>
+<script>
+(() => {
+  const NAMES = ['Listening 1','Listening 2','Reading 1','Reading 2','Grammar 1','Grammar 2'];
+  const SIZE = [10,10,20,20,20,20];
+  // أسئلة تجريبية أصلية بنمط STEP: [القسم، النص أو الصوت، السؤال، الخيارات، رقم الصحيح]
+  const P1 = 'Date palms have been grown in Arabia for thousands of years. They tolerate heat and salty soil, and their fruit can be stored for months, which made it vital for long journeys.';
+  const P2 = 'Sleep helps the brain organise new information. Students who sleep well after studying usually remember more than those who stay up all night.';
+  const SAMPLE = [
+    [1,'The meeting has moved from Sunday to Tuesday at ten.','When is the meeting?',['Sunday','Monday','Tuesday','Thursday'],2],
+    [1,'Please bring your ID card. Phones are not allowed inside the exam hall.','What should students bring?',['A phone','An ID card','A laptop','A book'],1],
+    [2,'I wanted to take the bus, but it was late, so I walked.','How did the speaker travel?',['By bus','By car','On foot','By train'],2],
+    [3,P1,'Why was the fruit important for travellers?',['It was cheap','It lasted a long time','It grew quickly','It was light'],1],
+    [4,P2,'What is the main idea?',['Sleep supports memory','Students study too much','Nights are quiet','Brains never rest'],0],
+    [5,'','She ____ in Jeddah since 2020.',['lives','lived','has lived','is living'],2],
+    [5,'','If it rains, we ____ at home.',['will stay','stayed','would stay','staying'],0],
+    [6,'','The report ____ by the manager yesterday.',['wrote','was written','is writing','has write'],1],
+    [6,'','He is interested ____ learning languages.',['on','at','in','for'],2]
+  ].map(a => ({s:a[0],t:a[1],q:a[2],o:a[3],a:a[4]}));
+  const sx = document.createElement('div'); sx.id = 'sx'; sx.hidden = true; document.body.appendChild(sx);
+  let st = null, bank = [], timer, audio;
+  const key = () => 'sim_' + (window.currentUserId?.() || 'guest');
+  const save = () => { try { localStorage.setItem(key(), JSON.stringify(st)); } catch (e) {} };
+  const load = () => { try { return JSON.parse(localStorage.getItem(key())); } catch (e) { return null; } };
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const list = () => bank.filter(q => q.s === st.sec + 1).slice(0, SIZE[st.sec]);
 
-        <section id="step-simulator" class="sim-shell" dir="ltr">
-          <header class="sim-topbar">
-            <div class="sim-brand">
-              <span class="sim-badge" id="sim-section-label">Listening (1–20)</span>
-              <strong>اختبار STEP المحاكي</strong>
-            </div>
-            <div class="sim-meta">
-              <span class="sim-timer-box" id="sim-timer">Time Remaining 90:00</span>
-              <span id="sim-counter">Question 1 of 100</span>
-            </div>
-          </header>
+  async function fetchBank() {
+    let rows = [];
+    try { const r = await window.sb.from('step_questions').select('*').order('id'); rows = r.data || []; } catch (e) {}
+    const db = rows.map(r => ({s:r.section,t:r.passage,url:r.audio_url,q:r.question,o:r.options,a:r.correct_index}));
+    // قسم فاضي في قاعدة البيانات يتعبّى بالأسئلة التجريبية
+    bank = NAMES.flatMap((_, i) => { const d = db.filter(q => q.s === i + 1); return d.length ? d : SAMPLE.filter(q => q.s === i + 1); });
+  }
+  async function open() {
+    await fetchBank();
+    st = load() || {sec:0,i:0,ans:{},played:{},end:Date.now() + 90 * 60000};
+    save(); sx.hidden = false; document.body.style.overflow = 'hidden';
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    clearInterval(timer); timer = setInterval(tick, 1000); render();
+  }
+  function tick() {
+    const left = Math.max(0, Math.floor((st.end - Date.now()) / 1000)), el = sx.querySelector('#sx-t');
+    if (el) el.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    if (!left) finish();
+  }
+  function pages() {
+    // الأسئلة المشتركة في نفس المقطع أو النص تظهر في صفحة واحدة
+    const out = []; list().forEach((q, n) => { const last = out[out.length - 1]; if (q.t && last && last[0].q.t === q.t) last.push({q, n}); else out.push([{q, n}]); }); return out;
+  }
+  const mmss = v => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0');
+  let size = 16;
+  function render() {
+    const pg = pages(), items = pg[st.i], q = items[0].q, listening = st.sec < 2, total = list().length;
+    const clip = st.sec + '|' + (q.url || q.t), used = st.played[clip], last = st.i === pg.length - 1;
+    const range = items.length > 1 ? `${items[0].n + 1} - ${items[items.length - 1].n + 1}` : items[0].n + 1;
+    sx.innerHTML = `<header><div class="sx-l"><span class="sx-logo">م</span><button id="sx-min" aria-label="Hide timer">⊖</button></div><b dir="rtl">اختبار STEP المحاكي</b><div class="sx-r"><b id="sx-time">◷ Time Remaining <span id="sx-t"></span></b><small>Question ${range} of ${total}</small></div></header>
+    <div class="sx-sub"><span>${NAMES[st.sec]} · ${st.sec + 1}/6</span><label>Font Size: <select id="sx-font">${[14,16,18,20].map(v => `<option ${v === size ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+    <main style="font-size:${size}px">${listening || q.t ? `<div>${listening ? `<div class="sx-player"><button id="sx-play" ${used ? 'disabled' : ''} aria-label="Play once">▶</button><span id="sx-pos">${used ? 'Played' : '0:00'}</span><progress id="sx-bar" max="1" value="${used ? 1 : 0}"></progress><span>🔊</span></div>` : esc(q.t)}</div>` : ''}
+    <div>${items.map(({q, n}) => `<section><small dir="rtl">سؤال ${n + 1}</small><p>${esc(q.q)}</p>${q.o.map((o, i) => `<label><input type="radio" name="q${n}" data-n="${n}" value="${i}" ${st.ans[st.sec + '-' + n] === i ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</section>`).join('')}</div></main>
+    <footer><div>${st.i ? '<button id="sx-prev">‹ Previous</button>' : ''}<button id="sx-next">${last ? 'Submit section' : 'Next ›'}</button></div><button id="sx-help">Equations | ?</button></footer>`;
+    const $ = id => sx.querySelector('#' + id);
+    const go = d => { speechSynthesis.cancel(); audio?.pause(); st.i += d; save(); render(); };
+    sx.querySelectorAll('[data-n]').forEach(r => r.onchange = () => { st.ans[st.sec + '-' + r.dataset.n] = +r.value; save(); });
+    $('sx-font').onchange = e => { size = +e.target.value; sx.querySelector('main').style.fontSize = size + 'px'; };
+    $('sx-min').onclick = () => { $('sx-time').style.visibility = $('sx-time').style.visibility ? '' : 'hidden'; };
+    $('sx-help').onclick = () => { $('sx-help').textContent = 'المقطع يشتغل مرة واحدة · القسم المسلّم ما بترجع ليه'; };
+    if ($('sx-prev')) $('sx-prev').onclick = () => go(-1);
+    const next = $('sx-next');
+    next.onclick = () => {
+      if (!last) return go(1);
+      if (!next.dataset.sure) { next.dataset.sure = 1; next.textContent = 'اضغط تاني للتأكيد'; return; }
+      speechSynthesis.cancel(); audio?.pause();
+      if (st.sec === 5) return finish();
+      st.sec++; st.i = 0; save(); render();
+    };
+    if ($('sx-play')) $('sx-play').onclick = () => {
+      st.played[clip] = 1; save(); $('sx-play').disabled = true;
+      const pos = $('sx-pos'), bar = $('sx-bar');
+      if (q.url) {
+        audio = new Audio(q.url);
+        audio.ontimeupdate = () => { pos.textContent = mmss(audio.currentTime) + ' / ' + mmss(audio.duration || 0); bar.value = audio.currentTime / (audio.duration || 1); };
+        audio.play();
+      } else {
+        const u = new SpeechSynthesisUtterance(q.t); u.lang = 'en-US';
+        u.onboundary = e => { bar.value = e.charIndex / q.t.length; };
+        u.onend = () => { bar.value = 1; pos.textContent = 'Played'; };
+        pos.textContent = 'Playing'; speechSynthesis.speak(u);
+      }
+    };
+    tick();
+  }
+  async function finish() {
+    clearInterval(timer); speechSynthesis.cancel();
+    let score = 0, total = 0;
+    NAMES.forEach((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZE[s]).forEach((q, i) => { total++; if (st.ans[s + '-' + i] === q.a) score++; }));
+    try { localStorage.removeItem(key()); } catch (e) {}
+    sx.innerHTML = `<main><div style="text-align:center"><h2>${score} / ${total}</h2><p id="sx-msg" dir="rtl">جاري الحفظ...</p><button id="sx-x">Close</button></div></main>`;
+    sx.querySelector('#sx-x').onclick = () => { sx.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); };
+    let msg = 'تعذر حفظ النتيجة.';
+    try {
+      const email = (await window.sb.auth.getSession()).data.session.user.email;
+      const r = await window.sb.from('mock_attempts').insert({user_email:email,score,total});
+      if (!r.error) msg = 'تم حفظ النتيجة.';
+    } catch (e) {}
+    const el = sx.querySelector('#sx-msg'); if (el) el.textContent = msg;
+  }
+  document.getElementById('sx-start').onclick = open;
+  addEventListener('beforeunload', e => { if (!sx.hidden && sx.querySelector('#sx-next')) e.preventDefault(); });
+  // لو حدّث الصفحة أثناء الاختبار يرجع للمحاكي مباشرة
+  const app = document.getElementById('app-view');
+  new MutationObserver(() => {
+    if (!app.classList.contains('active')) { sx.hidden = true; clearInterval(timer); document.body.style.overflow = ''; }
+    else if (sx.hidden && load()) open();
+  }).observe(app, {attributes:true,attributeFilter:['class']});
+})();
+</script>
 
-          <div class="sim-subbar">
-            <span>الترتيب: 20 استماع ← 40 قراءة ← 40 قواعد (100 سؤال)</span>
-            <label class="sim-font">
-              Font Size:
-              <select id="sim-font-size">
-                <option value="14">14</option>
-                <option value="16" selected>16</option>
-                <option value="18">18</option>
-                <option value="20">20</option>
-              </select>
-            </label>
-          </div>
-
-          <div id="sim-result-box" class="sim-result-box"></div>
-
-          <div class="sim-body" id="sim-body">
-            <aside class="sim-pane sim-left" id="sim-left-pane"></aside>
-            <main class="sim-pane sim-right">
-              <div class="sim-q-num" id="sim-q-num">سؤال 1</div>
-              <div class="sim-q-text" id="sim-q-text"></div>
-              <div class="sim-options" id="sim-options"></div>
-              <div id="sim-explain" class="sim-explain" style="display:none;"></div>
-            </main>
-          </div>
-
-          <div class="sim-qnav" id="sim-qnav" aria-label="Question navigation"></div>
-
-          <footer class="sim-footer">
-            <button type="button" id="sim-prev" class="sim-btn sim-btn-outline">‹ Previous</button>
-            <div class="sim-actions">
-              <button type="button" id="sim-restart" class="sim-btn sim-btn-outline">Restart</button>
-              <button type="button" id="sim-submit" class="sim-btn sim-btn-outline">Finish &amp; Score</button>
-              <button type="button" id="sim-next" class="sim-btn sim-btn-primary">Next ›</button>
-            </div>
-          </footer>
-        </section>
-
-        <script>
-          (function initStepSimulator() {
-            const listeningBank = [
-              { transcript: "Excuse me, the 8:00 PM shuttle is full. The next bus leaves at 8:30 PM from Gate B.", prompt: "When will the next bus leave?", options: ["At 8:00 PM", "At 8:30 PM", "At 9:00 PM", "Tomorrow morning"], answer: 1, explain: "المتحدث ذكر أن الحافلة التالية تغادر الساعة 8:30 PM." },
-              { transcript: "The library closes at 9 PM on weekdays, but it closes early at 5 PM on Fridays.", prompt: "When does the library close on Friday?", options: ["At 9 PM", "At 7 PM", "At 5 PM", "It is closed all day"], answer: 2, explain: "المكتبة تغلق الساعة 5 مساءً يوم الجمعة." },
-              { transcript: "Hello, I booked a single room for two nights, but I would like to add one more night.", prompt: "How many nights will the man stay in total?", options: ["One night", "Two nights", "Three nights", "Four nights"], answer: 2, explain: "حجز ليلتين ويريد إضافة ليلة واحدة، فالمجموع 3 ليالٍ." },
-              { transcript: "Attention passengers on Flight 204 to Riyadh: boarding has been moved from Gate 12 to Gate 18.", prompt: "Where should passengers go to board Flight 204?", options: ["Gate 12", "Gate 14", "Gate 18", "Gate 20"], answer: 2, explain: "تم نقل الصعود من البوابة 12 إلى البوابة 18." },
-              { transcript: "I tried calling Dr. Salem, but the receptionist said he is out of the office until Thursday morning.", prompt: "When will Dr. Salem return to the office?", options: ["Wednesday afternoon", "Thursday morning", "Friday evening", "Next Monday"], answer: 1, explain: "الاستقبال ذكر أن الدكتور خارج المكتب حتى صباح الخميس." },
-              { transcript: "Could you please lower the air conditioner? It is getting quite cold in this meeting room.", prompt: "What does the speaker want?", options: ["To turn the AC up", "To reduce the cooling", "To open the door", "To leave the meeting"], answer: 1, explain: "الغرفة باردة لذلك يطلب تخفيف التكييف." },
-              { transcript: "The workshop starts at 10 AM sharp, so participants are advised to arrive fifteen minutes early.", prompt: "What time should participants arrive?", options: ["At 9:30 AM", "At 9:45 AM", "At 10:00 AM", "At 10:15 AM"], answer: 1, explain: "ينصح بالحضور قبل 15 دقيقة من الساعة 10:00، أي 9:45." },
-              { transcript: "I need a jacket that is light enough for spring but waterproof in case it rains.", prompt: "What kind of jacket is the customer looking for?", options: ["Heavy winter coat", "Light waterproof jacket", "Leather jacket", "Sleeveless vest"], answer: 1, explain: "يريد سترة خفيفة للربيع ومقاومة للماء." },
-              { transcript: "Our professor extended the essay deadline from Monday to Wednesday because of the technical issue.", prompt: "When is the essay now due?", options: ["Monday", "Tuesday", "Wednesday", "Friday"], answer: 2, explain: "تم تمديد الموعد النهائي إلى يوم الأربعاء." },
-              { transcript: "Take the second street on your right, and the pharmacy will be right next to the bakery.", prompt: "Where is the pharmacy located?", options: ["Opposite the bank", "Next to the bakery", "Behind the mall", "On the first left"], answer: 1, explain: "الصيدلية بجانب المخبز مباشرة." },
-              { transcript: "The coffee machine on the third floor is out of order. Please use the one in the lobby.", prompt: "Where can employees get coffee right now?", options: ["On the third floor", "In the lobby", "On the roof", "Outside the building"], answer: 1, explain: "آلة الطابق الثالث معطلة، البديل في الردهة (lobby)." },
-              { transcript: "I forgot my student ID at home, so the guard asked me to sign the visitor logbook.", prompt: "What did the guard ask the student to do?", options: ["Go back home", "Sign the visitor logbook", "Pay a fee", "Wait outside"], answer: 1, explain: "طلب الحارس التوقيع في سجل الزوار." },
-              { transcript: "This train stops at Central Station, East Park, and the Airport. It does not stop at West Market.", prompt: "Which stop does this train skip?", options: ["Central Station", "East Park", "The Airport", "West Market"], answer: 3, explain: "القطار لا يتوقف في محطة West Market." },
-              { transcript: "The man is looking for a place to stay close to his university during the semester.", prompt: "What is the man looking for?", options: ["A place to get married", "A place to stay close to university", "A restaurant", "A weekend hotel"], answer: 1, explain: "يبحث عن سكن قريب من جامعته." },
-              { transcript: "Due to heavy fog, all morning ferries have been delayed by approximately two hours.", prompt: "Why are the ferries delayed?", options: ["Engine failure", "Heavy fog", "Lack of staff", "High waves"], answer: 1, explain: "السبب هو الضباب الكثيف (heavy fog)." },
-              { transcript: "If you buy two textbooks today, you will receive a twenty percent discount on the total price.", prompt: "What offer is the bookstore providing?", options: ["Free notebook", "20% off when buying two textbooks", "Half price on one book", "Buy one get two free"], answer: 1, explain: "خصم 20% عند شراء كتابين دراسيين." },
-              { transcript: "Please turn off your mobile phones before the exam begins and place your bags at the front of the room.", prompt: "Where should students put their bags?", options: ["Under their desks", "Outside the door", "At the front of the room", "On their chairs"], answer: 2, explain: "يجب وضع الحقائب في مقدمة القاعة." },
-              { transcript: "I usually walk to work, but today I took a taxi because I woke up twenty minutes late.", prompt: "How did the speaker get to work today?", options: ["By walking", "By bus", "By taxi", "By bicycle"], answer: 2, explain: "استقل سيارة أجرة اليوم لأنه استيقظ متأخراً." },
-              { transcript: "The museum offers free admission to students every Tuesday with a valid student card.", prompt: "When can students enter the museum for free?", options: ["Every Monday", "Every Tuesday", "Every Friday", "Every weekend"], answer: 1, explain: "الدخول المجاني للطلاب كل يوم ثلاثاء." },
-              { transcript: "Sarah checked the weather forecast and decided to cancel the picnic because of expected thunderstorms.", prompt: "Why was the picnic canceled?", options: ["Sarah was busy", "Expected thunderstorms", "No transportation", "Cold wind"], answer: 1, explain: "بسبب توقع عواصف رعدية (thunderstorms)." }
-            ];
-
-            const readingPassages = [
-              {
-                text: "Remote work has become increasingly common across technology and education sectors. Supporters point out that eliminating daily commutes saves both time and money, while allowing employees to design quieter workspaces. However, managers note that teams still rely on scheduled check-ins and clear documentation to stay aligned and avoid miscommunication.",
-                qs: [
-                  { prompt: "What is the main advantage of remote work mentioned in the passage?", options: ["Higher salaries", "Saving time and money on commutes", "Longer working hours", "More office parties"], answer: 1, explain: "النص يذكر أن إلغاء التنقل اليومي يوفر الوقت والمال." },
-                  { prompt: "What do teams still need to stay aligned?", options: ["Bigger offices", "Scheduled check-ins and clear documentation", "Daily commuting", "Extra holidays"], answer: 1, explain: "تحتاج الفرق إلى اجتماعات دورية وتوثيق واضح." },
-                  { prompt: "The word 'eliminating' in the passage is closest in meaning to:", options: ["Increasing", "Removing", "Measuring", "Delaying"], answer: 1, explain: "eliminating تعني إزالة أو التخلص من." },
-                  { prompt: "Who notes the importance of clear documentation?", options: ["Students", "Managers", "Drivers", "Customers"], answer: 1, explain: "المديرون (managers) هم من يشيرون إلى ذلك." },
-                  { prompt: "Which sectors are mentioned as adopting remote work?", options: ["Farming and mining", "Technology and education", "Aviation and shipping", "Retail and construction"], answer: 1, explain: "النص يذكر قطاعي التقنية والتعليم." }
-                ]
-              },
-              {
-                text: "Sleep plays a critical role in memory consolidation and emotional regulation. During deep sleep, the brain processes new information gathered throughout the day and strengthens neural connections. Students who sacrifice sleep to cram for exams often perform worse than those who maintain consistent rest before testing.",
-                qs: [
-                  { prompt: "According to the passage, what happens during deep sleep?", options: ["The brain stops working", "The brain processes new information", "Memory becomes weaker", "Heart rate doubles"], answer: 1, explain: "الدماغ يعالج المعلومات الجديدة ويقوي الروابط العصبية." },
-                  { prompt: "Why might cramming all night hurt exam performance?", options: ["It reduces sleep needed for memory", "It makes exams longer", "It improves focus too much", "It causes early arrival"], answer: 0, explain: "التضحية بالنوم تضعف تثبيت المعلومات في الذاكرة." },
-                  { prompt: "The word 'consistent' most likely means:", options: ["Rare", "Regular and steady", "Sudden", "Expensive"], answer: 1, explain: "consistent تعني منتظم وثابت." },
-                  { prompt: "What does sleep help regulate besides memory?", options: ["Body height", "Emotions", "Weather", "Internet speed"], answer: 1, explain: "النص يذكر emotional regulation (تنظيم المشاعر)." },
-                  { prompt: "What is the best title for this passage?", options: ["How to Drink More Coffee", "The Role of Sleep in Learning", "History of Examinations", "Modern School Buildings"], answer: 1, explain: "النص يدور حول دور النوم في التعلم والذاكرة." }
-                ]
-              },
-              {
-                text: "Solar energy is one of the fastest-growing renewable power sources in the world. Unlike fossil fuels, sunlight produces no direct greenhouse gas emissions when converted into electricity. While installation costs were once a major barrier, falling panel prices and government incentives have made solar systems affordable for many households.",
-                qs: [
-                  { prompt: "What makes solar energy environmentally friendly?", options: ["It uses coal", "It produces no direct greenhouse gas emissions", "It only works at night", "It requires heavy oil"], answer: 1, explain: "لا ينتج انبعاثات غازات دفيئة مباشرة عند توليد الكهرباء." },
-                  { prompt: "What was previously a major barrier to solar energy?", options: ["Lack of sunlight", "High installation costs", "Too many panels", "Low demand for electricity"], answer: 1, explain: "تكاليف التركيب المرتفعة كانت عائقاً رئيسياً." },
-                  { prompt: "The word 'affordable' is closest in meaning to:", options: ["Reasonably priced", "Impossible to find", "Dangerous", "Temporary"], answer: 0, explain: "affordable تعني ميسور التكلفة." },
-                  { prompt: "What helped lower the cost for households?", options: ["Fossil fuels", "Falling panel prices and incentives", "Longer winters", "Older batteries"], answer: 1, explain: "انخفاض أسعار الألواح والحوافز الحكومية." },
-                  { prompt: "What is the tone of the passage?", options: ["Angry", "Informative and optimistic", "Humorous", "Sarcastic"], answer: 1, explain: "نبرة النص معلوماتية وإيجابية تجاه الطاقة الشمسية." }
-                ]
-              },
-              {
-                text: "Public libraries have evolved far beyond quiet rooms filled with printed books. Today, many libraries offer high-speed internet, digital archives, 3D printing workshops, and language learning clubs. By providing free access to knowledge and technology, libraries continue to reduce the digital divide in local communities.",
-                qs: [
-                  { prompt: "How have public libraries changed today?", options: ["They only store old newspapers", "They offer technology and community workshops", "They charge high membership fees", "They closed all study rooms"], answer: 1, explain: "أصبحت توفر الإنترنت والأرشيف الرقمي وورش العمل." },
-                  { prompt: "What does the phrase 'digital divide' refer to?", options: ["The gap in access to technology", "A type of computer virus", "Broken library shelves", "Printed vs. hardcover books"], answer: 0, explain: "الفجوة الرقمية تعني التفاوت في الوصول للتقنية." },
-                  { prompt: "Which of the following is NOT mentioned as a modern library service?", options: ["3D printing workshops", "Language learning clubs", "Car repair services", "Digital archives"], answer: 2, explain: "إصلاح السيارات غير مذكور في النص." },
-                  { prompt: "Why are libraries important for local communities?", options: ["They provide free access to knowledge", "They sell smartphones", "They replace universities", "They restrict reading"], answer: 0, explain: "لأنها تتيح وصولاً مجانياً للمعرفة والتقنية." },
-                  { prompt: "The word 'evolved' means:", options: ["Stopped", "Developed over time", "Shrank", "Hidden"], answer: 1, explain: "evolved تعني تطوّر مع مرور الوقت." }
-                ]
-              }
-            ];
-
-            const readingBank = [];
-            for (let repeat = 0; repeat < 2; repeat++) {
-              readingPassages.forEach((p, pi) => {
-                p.qs.forEach((q, qi) => {
-                  readingBank.push({
-                    section: "reading",
-                    sectionLabel: "Reading (21–60)",
-                    passage: `[Passage ${repeat * 4 + pi + 1}] ${p.text}`,
-                    prompt: q.prompt,
-                    options: q.options,
-                    answer: q.answer,
-                    explain: q.explain
-                  });
-                });
-              });
-            }
-
-            const grammarCore = [
-              { prompt: "If I ______ more time, I would review the passage again.", options: ["have", "had", "will have", "am having"], answer: 1, explain: "الحالة الشرطية الثانية: If + Past Simple, would + base verb." },
-              { prompt: "She has lived in Taif ______ 2021.", options: ["for", "since", "from", "during"], answer: 1, explain: "نستخدم since مع نقطة بداية زمنية محددة." },
-              { prompt: "By the time we arrived at the station, the train ______.", options: ["leaves", "has left", "had already left", "is leaving"], answer: 2, explain: "الماضي التام (had + V3) لحدث اكتمل قبل حدث آخر في الماضي." },
-              { prompt: "The report ______ by the manager yesterday afternoon.", options: ["was signed", "signed", "is signing", "has signed"], answer: 0, explain: "مبني للمجهول في الماضي البسيط: was + V3." },
-              { prompt: "Neither the teacher nor the students ______ ready for the sudden change.", options: ["is", "are", "was", "be"], answer: 1, explain: "مع neither...nor يتبع الفعل الفاعل الأقرب (students)." },
-              { prompt: "He is interested ______ learning artificial intelligence.", options: ["on", "at", "in", "for"], answer: 2, explain: "حرف الجر الصحيح مع interested هو in." },
-              { prompt: "This is the book ______ I told you about last week.", options: ["who", "where", "which", "whose"], answer: 2, explain: "نستخدم which لغير العاقل." },
-              { prompt: "You ______ wear a seatbelt while driving; it is the law.", options: ["must", "might", "could", "would"], answer: 0, explain: "must تدل على الإلزام والقانون." },
-              { prompt: "She speaks English ______ than her younger brother.", options: ["more fluently", "fluently", "most fluently", "fluent"], answer: 0, explain: "مقارنة الظروف الطويلة تستخدم more + adverb + than." },
-              { prompt: "While I ______ home, I met an old friend from high school.", options: ["walk", "was walking", "have walked", "walked"], answer: 1, explain: "الماضي المستمر (was walking) لحدث كان مستمراً عندما قاطعه حدث آخر." },
-              { prompt: "They decided ______ the trip until next weekend.", options: ["postponing", "to postpone", "postpone", "postponed"], answer: 1, explain: "الفعل decide يتبعه to + المصدر." },
-              { prompt: "We need to finish the project ______ Friday at the latest.", options: ["by", "on", "at", "in"], answer: 0, explain: "by تعني قبل أو بحلول موعد نهائي." },
-              { prompt: "How ______ sugar do you usually take in your tea?", options: ["many", "much", "few", "several"], answer: 1, explain: "sugar اسم غير معدود، لذلك نستخدم much." },
-              { prompt: "The exam was ______ difficult that many students did not finish.", options: ["such", "so", "very", "too"], answer: 1, explain: "التركيب الصحيح هو so + adjective + that." },
-              { prompt: "If it rains tomorrow, we ______ the match indoors.", options: ["play", "will play", "played", "would have played"], answer: 1, explain: "الحالة الشرطية الأولى: If + Present Simple, will + base verb." },
-              { prompt: "Look at those dark clouds! It ______ rain soon.", options: ["is going to", "will be", "was", "has"], answer: 0, explain: "be going to للتنبؤ المبني على دليل حالي." },
-              { prompt: "He denied ______ the confidential file without permission.", options: ["to open", "opening", "open", "opened"], answer: 1, explain: "الفعل deny يتبعه فعل + ing." },
-              { prompt: "Not only ______ the test, but she also got the highest score.", options: ["she passed", "did she pass", "passed she", "has she"], answer: 1, explain: "عند بداية الجملة بـ Not only يحدث قلب (inversion)." },
-              { prompt: "I wish I ______ harder for the final exam last month.", options: ["study", "studied", "had studied", "will study"], answer: 2, explain: "التمني عن الماضي يستخدم الماضي التام (had studied)." },
-              { prompt: "The meeting has been postponed ______ heavy traffic.", options: ["because", "due to", "although", "despite of"], answer: 1, explain: "due to يتبعها اسم (heavy traffic)." }
-            ];
-
-            const grammarBank = [];
-            for (let i = 0; i < 40; i++) {
-              const g = grammarCore[i % grammarCore.length];
-              grammarBank.push({
-                section: "grammar",
-                sectionLabel: "Grammar (61–100)",
-                passage: "",
-                prompt: g.prompt,
-                options: g.options,
-                answer: g.answer,
-                explain: g.explain
-              });
-            }
-
-            const SIM_QUESTIONS = [
-              ...listeningBank.map((q, i) => ({ id: i + 1, section: "listening", sectionLabel: "Listening (1–20)", ...q })),
-              ...readingBank.map((q, i) => ({ id: 21 + i, ...q })),
-              ...grammarBank.map((q, i) => ({ id: 61 + i, ...q }))
-            ];
-
-            let idx = 0;
-            let secondsLeft = 90 * 60;
-            let submitted = false;
-            const answers = {};
-
-            const leftPane = document.getElementById("sim-left-pane");
-            const simBody = document.getElementById("sim-body");
-            const qNum = document.getElementById("sim-q-num");
-            const qText = document.getElementById("sim-q-text");
-            const optsEl = document.getElementById("sim-options");
-            const explainEl = document.getElementById("sim-explain");
-            const counter = document.getElementById("sim-counter");
-            const label = document.getElementById("sim-section-label");
-            const timerEl = document.getElementById("sim-timer");
-            const shell = document.getElementById("step-simulator");
-            const qnav = document.getElementById("sim-qnav");
-            const resultBox = document.getElementById("sim-result-box");
-            const prevBtn = document.getElementById("sim-prev");
-            const nextBtn = document.getElementById("sim-next");
-
-            function renderNav() {
-              qnav.innerHTML = "";
-              SIM_QUESTIONS.forEach((item, i) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.className = "sim-dot" + (answers[item.id] !== undefined ? " answered" : "") + (i === idx ? " active" : "");
-                b.textContent = item.id;
-                b.onclick = () => { idx = i; render(); };
-                qnav.appendChild(b);
-              });
-            }
-
-            function render() {
-              const q = SIM_QUESTIONS[idx];
-              label.textContent = q.sectionLabel;
-              counter.textContent = `Question ${idx + 1} of ${SIM_QUESTIONS.length}`;
-              qNum.textContent = `سؤال ${q.id}`;
-              qText.textContent = q.prompt;
-              prevBtn.disabled = idx === 0;
-              nextBtn.disabled = idx === SIM_QUESTIONS.length - 1;
-
-              if (q.section === "listening") {
-                simBody.classList.remove("no-left");
-                leftPane.style.display = "flex";
-                leftPane.innerHTML = `
-                  <div class="sim-audio-card">
-                    <div class="sim-audio-title">🎧 Listening Audio — Question ${q.id}</div>
-                    <button type="button" class="sim-btn sim-btn-audio" id="sim-play-tts">▶ Play Audio</button>
-                    <p style="margin:0;color:#64748b;font-size:13px;line-height:1.5;">
-                      Click Play to listen to the recording using your browser voice engine.
-                    </p>
-                  </div>`;
-                const btn = document.getElementById("sim-play-tts");
-                if (btn) {
-                  btn.onclick = () => {
-                    if ("speechSynthesis" in window) {
-                      window.speechSynthesis.cancel();
-                      const utter = new SpeechSynthesisUtterance(q.transcript);
-                      utter.lang = "en-US";
-                      utter.rate = 0.95;
-                      window.speechSynthesis.speak(utter);
-                    }
-                  };
-                }
-              } else if (q.section === "reading") {
-                simBody.classList.remove("no-left");
-                leftPane.style.display = "flex";
-                leftPane.innerHTML = `<div class="sim-passage">${q.passage}</div>`;
-              } else {
-                simBody.classList.add("no-left");
-                leftPane.style.display = "none";
-              }
-
-              optsEl.innerHTML = "";
-              q.options.forEach((opt, i) => {
-                const div = document.createElement("label");
-                let cls = "sim-opt";
-                if (answers[q.id] === i) cls += " selected";
-                if (submitted) {
-                  if (i === q.answer) cls += " correct";
-                  else if (answers[q.id] === i && i !== q.answer) cls += " wrong";
-                }
-                div.className = cls;
-                div.innerHTML = `<input type="radio" name="sim_q_${q.id}" ${answers[q.id] === i ? "checked" : ""} ${submitted ? "disabled" : ""}> <span>${opt}</span>`;
-                if (!submitted) {
-                  div.onclick = () => { answers[q.id] = i; render(); };
-                }
-                optsEl.appendChild(div);
-              });
-
-              if (submitted) {
-                explainEl.style.display = "block";
-                explainEl.textContent = "الشرح: " + q.explain;
-              } else {
-                explainEl.style.display = "none";
-              }
-
-              renderNav();
-            }
-
-            prevBtn.onclick = () => { if (idx > 0) { idx--; render(); } };
-            nextBtn.onclick = () => { if (idx < SIM_QUESTIONS.length - 1) { idx++; render(); } };
-            document.getElementById("sim-font-size").onchange = (e) => {
-              shell.style.setProperty("--sim-fs", e.target.value + "px");
-            };
-            document.getElementById("sim-restart").onclick = () => {
-              Object.keys(answers).forEach(k => delete answers[k]);
-              submitted = false;
-              idx = 0;
-              secondsLeft = 90 * 60;
-              resultBox.style.display = "none";
-              render();
-            };
-            document.getElementById("sim-submit").onclick = () => {
-              submitted = true;
-              let lScore = 0, rScore = 0, gScore = 0;
-              SIM_QUESTIONS.forEach(q => {
-                if (answers[q.id] === q.answer) {
-                  if (q.section === "listening") lScore++;
-                  else if (q.section === "reading") rScore++;
-                  else gScore++;
-                }
-              });
-              const total = lScore + rScore + gScore;
-              resultBox.style.display = "block";
-              resultBox.innerHTML = `<strong>نتيجتك النهائية: ${total} / 100</strong><br>الاستماع (Listening): ${lScore}/20 — القراءة (Reading): ${rScore}/40 — القواعد (Grammar): ${gScore}/40<br><span style="color:#475569;font-size:13px;">يمكنك الآن التنقل بين الأسئلة لمراجعة الإجابات الصحيحة والشرح.</span>`;
-              render();
-            };
-
-            setInterval(() => {
-              if (!submitted && secondsLeft > 0) secondsLeft--;
-              const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-              const s = String(secondsLeft % 60).padStart(2, "0");
-              timerEl.textContent = `Time Remaining ${m}:${s}`;
-            }, 1000);
-
-            render();
-          })();
-        </script>
       </div>
 
       <!-- Lessons -->
@@ -1221,7 +765,7 @@
       <form onsubmit="handleAuthSubmit(event)">
         <div style="margin-bottom:0.75rem;">
           <label for="auth-email">البريد الإلكتروني</label>
-          <input type="email" id="auth-email" autocomplete="username" required placeholder="name@example.com" />
+          <input type="text" id="auth-email" autocomplete="username" required placeholder="name@example.com" />
         </div>
         <div style="margin-bottom:0.9rem;">
           <label for="auth-password">كلمة المرور</label>
@@ -1271,6 +815,7 @@
     }
 
     let currentUser = null;
+    window.currentUserId = () => currentUser?.id;
     let activeSubscription = null;
     let questions = [...FALLBACK_QUESTIONS];
     let bankIndex = 0;
@@ -1343,7 +888,8 @@
         msg.textContent = 'تعذر تهيئة اتصال Supabase.';
         return;
       }
-      const email = document.getElementById('auth-email').value.trim();
+      let email = document.getElementById('auth-email').value.trim();
+      if (!email.includes('@')) email += '@example.com';
       const password = document.getElementById('auth-password').value;
 
       const fail = (text) => { msg.className = 'msg-box msg-err'; msg.textContent = text; };
@@ -1622,6 +1168,7 @@
 
     function renderMockQuestions() {
       const wrap = document.getElementById('mock-questions');
+      if (!wrap) return;
       wrap.innerHTML = questions.map((q, qi) => `
         <div class="card" style="margin-bottom:0.8rem;">
           <span class="pill">${qi + 1}. ${q.section}</span>
