@@ -2388,17 +2388,29 @@ const pick=a=>a[Math.random()*a.length|0];
 const base=window.noteMistake;
 window.noteMistake=(q,wrong)=>{base?.(q,wrong);
  if(wrong){bad++;good=0}else{good++;bad=0}
- if(Date.now()-last<45000)return;
  if(good>=3){good=0;show(pick(['كفو! ثلاث صح ورا بعض 👏','ما شاء الله عليك، ماشي صح 🔥','أداء رهيب، كمّل على كذا 🌴']))}
- else if(bad>=2){bad=0;show(pick(['عادي، الغلط جزء من التعلم. خذها على مهلك 💪','لا يهمك، راجع الشرح وبتضبط معك','قريب مرة! ركّز في السؤال الجاي']))}
+ else if(bad>=2&&Date.now()-last>=45000){bad=0;show(pick(['عادي، الغلط جزء من التعلم. خذها على مهلك 💪','لا يهمك، راجع الشرح وبتضبط معك','قريب مرة! ركّز في السؤال الجاي']))}
 };
 const app=document.getElementById('app-view');
 const hello=()=>{if(!app.classList.contains('active'))return;
  try{if(sessionStorage.getItem('midad_hello'))return;sessionStorage.setItem('midad_hello','1')}catch(e){}
  const n=(currentUser?.user_metadata?.full_name||'').split(' ')[0];
- const tested=currentUser?.user_metadata?.placement?.done?.length;
- const level=()=>{const p=document.getElementById('pt-open');if(p&&!p.hidden)p.click();else switchAppTab('bank')};
- show(`حيّاك الله ${n}! من وين حاب نبدأ اليوم؟`,[[tested?'تحديد المستوى':'نحدد مستواك',level],['بنك الأسئلة',()=>switchAppTab('bank')],['المحاكي',()=>switchAppTab('mock')],['أخطائي',()=>document.querySelector('#app-nav [data-tab="mistakes"]').click()]])};
+ const done=currentUser?.user_metadata?.placement?.done||[];
+  const level=()=>{const p=document.getElementById('pt-open');if(p&&!p.hidden)p.click();else switchAppTab('bank')};
+  const bank=w=>()=>{if(w!==null){document.getElementById('filter-section').value=['Listening','Reading','Grammar'][w];renderBankQuestion()}switchAppTab('bank')};
+  const mock=()=>switchAppTab('mock'),mistakes=()=>document.querySelector('#app-nav [data-tab="mistakes"]').click();
+  let miss=0;try{miss=(JSON.parse(localStorage.getItem('midad_mist_'+currentUser.id))||[]).length}catch(e){}
+  const end=activeSubscription?.expires_at,days=end?Math.ceil((new Date(end)-Date.now())/864e5):null;
+  const right=done.reduce((t,x)=>t+x.r,0),total=done.reduce((t,x)=>t+x.n,0),pct=total?right/total*100:0;
+  const weak=done.length?done.map((x,i)=>[x.r/x.n,i]).sort((a,b)=>a[0]-b[0])[0][1]:null;
+  const lv=pct<50?'مبتدئ':pct<75?'متوسط':'متقدم';
+  let msg,first;
+  if(done.length<3){msg=done.length?'باقي لك جزء من تحديد المستوى، نكمله؟':'أقترح نبدأ بتحديد مستواك عشان أرتب لك المذاكرة.';first=[done.length?'كمّل التحديد':'نحدد مستواك',level]}
+  else if(miss>=5){msg=`مستواك ${lv}، وعندك ${miss} أسئلة في أخطائك. نراجعها أول؟`;first=['راجع أخطائي',mistakes]}
+  else if(pct>=75){msg=`مستواك ${lv} 👏 أقترح تجرب محاكي كامل.`;first=['ابدأ المحاكي',mock]}
+  else{msg=`مستواك ${lv}، وأقترح نبدأ بقسم ${['الاستماع','القراءة','القواعد'][weak]} لأنه أضعف قسم عندك.`;first=['يلا نتدرب',bank(weak)]}
+  const note=days!==null&&days>0&&days<=7?` (باقي على اشتراكك ${days===1?'يوم':days===2?'يومين':days+' أيام'})`:'';
+  show(`حيّاك الله ${n}! ${msg}${note}`,[first,['بنك الأسئلة',bank(null)]])};
 const forget=()=>{try{sessionStorage.removeItem('midad_hello')}catch(e){}};
 window.sb?.auth?.onAuthStateChange?.(ev=>{if(ev==='SIGNED_OUT')forget()});
 new MutationObserver(()=>{if(!app.classList.contains('active')&&!currentUser){forget();hide()}}).observe(app,{attributes:true,attributeFilter:['class']});
