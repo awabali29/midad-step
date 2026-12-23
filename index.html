@@ -2137,5 +2137,43 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   #pen svg.quill { left: 50%; width: 100%; height: 110%; bottom: 94%; fill: #fff; }
   [data-theme="light"] #pen svg.quill { fill: #243b89; }
 </style>
+<style>
+  .streak-card { position: relative; overflow: hidden; border-color: rgba(249,115,22,0.45) !important; background: radial-gradient(120% 100% at 0% 100%, rgba(249,115,22,0.32), transparent 65%), var(--bg-card) !important; }
+  .streak-flame { position: absolute; left: 18px; top: 50%; width: 58px; height: 68px; margin-top: -34px; transform-origin: bottom; animation: flicker 1.6s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(249,115,22,0.7)); }
+  @keyframes flicker { 50% { transform: scale(1.06, 1.1) rotate(-3deg); } }
+  #schedule-list { max-height: 65vh; overflow-y: auto; margin-top: 0.8rem; padding: 2px; }
+  #schedule-list .tk { --c: #7c2fb0; border: 1px solid var(--border-soft); border-radius: 16px; background: var(--bg-card-2); margin-bottom: 0.6rem; padding: 0.7rem 0.8rem; }
+  #schedule-list .tk.today { border: 2px solid var(--c); }
+  #schedule-list summary { display: flex; align-items: center; gap: 0.75rem; list-style: none; }
+  #schedule-list summary::-webkit-details-marker { display: none; }
+  .tk-date { flex: none; width: 48px; height: 52px; border-radius: 12px; background: var(--c); color: #fff; display: grid; place-content: center; text-align: center; line-height: 1.2; font-size: 0.68rem; }
+  .tk-date b { font-size: 1.25rem; }
+  .tk-info { flex: 1; min-width: 0; }
+  .tk-bar { display: block; height: 6px; border-radius: 6px; background: var(--border-soft); margin-top: 0.3rem; overflow: hidden; }
+  .tk-bar i { display: block; height: 100%; background: var(--c); transition: width 0.3s; }
+  .tk-count { font-size: 0.8rem; color: var(--text-muted); }
+</style>
+<script>
+(() => {
+  const num = document.getElementById('kpi-streak');
+  if (num) {
+    num.closest('.card').classList.add('streak-card');
+    num.closest('.card').insertAdjacentHTML('beforeend', '<svg class="streak-flame" viewBox="0 0 48 56" aria-hidden="true"><path fill="#f97316" d="M24 2c2 12 20 18 20 34a20 19 0 0 1-40 0c0-9 6-13 9-19 2 5 5 7 7 7s7-10 4-22z"/><path fill="#fbbf24" d="M24 26c2 7 11 10 11 18a11 10 0 0 1-22 0c0-6 8-9 11-18z"/></svg>');
+  }
+  const color = f => /استماع/.test(f) ? '#8b5cf6' : /قراء|استيعاب|مقروء/.test(f) ? '#0e9ab5' : /محاكي/.test(f) ? '#e8630a' : /تحليل|كتاب/.test(f) ? '#db2777' : '#3b4fc4';
+  renderSchedule = () => {
+    const box = document.getElementById('schedule-list'); if (!box) return;
+    const today = new Date().toLocaleDateString('en-CA');
+    const open = new Set([...box.querySelectorAll('.tk[open]')].map(d => d.dataset.day)), top = box.scrollTop, first = !box.children.length;
+    const date = (d, o) => new Date(d + 'T00:00').toLocaleDateString('ar-SA-u-ca-gregory', o);
+    box.innerHTML = state.schedule.filter(t => t.tasks).map(t => {
+      const n = t.c.filter(Boolean).length;
+      return `<details class="tk${t.day === today ? ' today' : ''}" data-day="${t.day}" style="--c:${color(t.focus)}"${open.has(t.day) || (first && t.day === today) ? ' open' : ''}><summary><span class="tk-date"><b>${date(t.day, { day: 'numeric' })}</b>${date(t.day, { month: 'short' })}</span><span class="tk-info"><strong>${t.focus}</strong><br><span class="tk-count">${t.day === today ? 'اليوم' : date(t.day, { weekday: 'long' })} · ${t.done ? 'مكتمل ✓' : `${n} من ${t.tasks.length}`}</span><span class="tk-bar"><i style="width:${n / t.tasks.length * 100}%"></i></span></span></summary>${t.tasks.map((x, j) => `<label><input type="checkbox" data-d="${t.day}" data-j="${j}"${t.c[j] ? ' checked' : ''}> ${x}</label>`).join('')}</details>`;
+    }).join('');
+    box.scrollTop = top;
+  };
+  renderSchedule();
+})();
+</script>
 </body>
 </html>
