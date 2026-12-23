@@ -602,7 +602,8 @@
 
       <!-- Mock Exam -->
       <div id="tab-mock" class="app-tab" style="display:none;">
-<div class="card"><h3>محاكي STEP</h3><p class="muted">6 أقسام بالترتيب: استماع ثم قراءة ثم قواعد. بعد تسليم القسم ما بتقدر ترجع ليه.</p><button type="button" class="btn btn-primary" id="sx-start">ابدأ المحاكي</button></div>
+<div class="card"><h3>محاكي STEP</h3><p class="muted">6 أقسام بالترتيب: استماع ثم قراءة ثم قواعد. </p><div id="sx-info" hidden><ul style="padding-inline-start:1.2rem;margin:0 0 1rem"><li>6 أقسام بالترتيب: قسمين استماع، ثم قسمين قراءة، ثم قسمين قواعد.</li><li>المدة 90 دقيقة.</li><li>المقطع الصوتي يشتغل مرة وحدة.</li><li>إذا سلّمت القسم ما تقدر ترجع له.</li><li>بعد ما تخلص تطلع درجتك ودرجة كل مهارة.</li></ul></div><button type="button" class="btn btn-primary" id="sx-start">ابدأ المحاكي</button></div>
+<div class="card" style="margin-top:1rem"><h3>سجل محاولاتي</h3><div id="sx-log"></div><div id="sx-view"></div></div>
 <style>
 #sx{position:fixed;inset:0;z-index:2000;background:#eef2f6;color:#0f172a;display:flex;flex-direction:column;height:100dvh;direction:ltr;text-align:left}#sx[hidden]{display:none}
 #sx header{background:#1c5fc4;color:#fff;padding:10px 24px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
@@ -682,12 +683,11 @@
     sx.querySelectorAll('[data-n]').forEach(r => r.onchange = () => { st.ans[st.sec + '-' + r.dataset.n] = +r.value; save(); });
     $('sx-font').onchange = e => { size = +e.target.value; sx.querySelector('main').style.fontSize = size + 'px'; };
     $('sx-min').onclick = () => { $('sx-time').style.visibility = $('sx-time').style.visibility ? '' : 'hidden'; };
-    $('sx-help').onclick = () => { $('sx-help').textContent = 'المقطع يشتغل مرة واحدة · القسم المسلّم ما بترجع ليه'; };
+    $('sx-help').onclick = () => { $('sx-help').textContent = 'المقطع يشتغل مرة وحدة'; };
     if ($('sx-prev')) $('sx-prev').onclick = () => go(-1);
     const next = $('sx-next');
     next.onclick = () => {
       if (!last) return go(1);
-      if (!next.dataset.sure) { next.dataset.sure = 1; next.textContent = 'اضغط تاني للتأكيد'; return; }
       speechSynthesis.cancel(); audio?.pause();
       if (st.sec === 5) return finish();
       st.sec++; st.i = 0; save(); render();
@@ -708,22 +708,58 @@
     };
     tick();
   }
-  async function finish() {
-    clearInterval(timer); speechSynthesis.cancel();
-    let score = 0, total = 0;
-    NAMES.forEach((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZE[s]).forEach((q, i) => { total++; if (st.ans[s + '-' + i] === q.a) score++; }));
-    try { localStorage.removeItem(key()); } catch (e) {}
-    sx.innerHTML = `<main><div style="text-align:center"><h2>${score} / ${total}</h2><p id="sx-msg" dir="rtl">جاري الحفظ...</p><button id="sx-x">Close</button></div></main>`;
-    sx.querySelector('#sx-x').onclick = () => { sx.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); };
-    let msg = 'تعذر حفظ النتيجة.';
-    try {
-      const email = (await window.sb.auth.getSession()).data.session.user.email;
-      const r = await window.sb.from('mock_attempts').insert({user_email:email,score,total});
-      if (!r.error) msg = 'تم حفظ النتيجة.';
-    } catch (e) {}
-    const el = sx.querySelector('#sx-msg'); if (el) el.textContent = msg;
-  }
-  document.getElementById('sx-start').onclick = open;
+  const color = p => p >= 80 ? '#14642f' : p >= 50 ? '#5cc46b' : p >= 20 ? '#e6b800' : '#d32f2f';
+const logKey = () => 'sim_log_' + (window.currentUserId?.() || 'guest');
+const local = () => { try { return JSON.parse(localStorage.getItem(logKey())) || []; } catch (e) { return []; } };
+function report(score, total, d) {
+const pct = total ? Math.round(score / total * 100) : 0;
+const msg = pct >= 80 ? 'ما شاء الله، مبروك! 🎉 درجة رهيبة' : pct >= 60 ? 'أحسنت، يبغالك بس شوية تطوير' : 'مستواك كويس، بس تحتاج تستمر عشان تتطور';
+let h = `<div dir="rtl" style="text-align:center"><h2>${pct}% <small>(${score} من ${total})</small></h2><p>${msg}</p>`;
+if (!d) return h + '</div>';
+const parts = ['الاستماع', 'القراءة', 'القواعد'].map((name, i) => { const q = [...(d[i * 2] || []), ...(d[i * 2 + 1] || [])]; const r = q.filter(x => x.c === x.a).length; return {name, r, n: q.length, p: q.length ? Math.round(r / q.length * 100) : 0}; });
+h += '<div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">' + parts.map(x => `<div><svg width="92" height="92" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#8884" stroke-width="3.2"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="${color(x.p)}" stroke-width="3.2" pathLength="100" stroke-dasharray="${x.p} 100" transform="rotate(-90 18 18)"/><text x="18" y="21" text-anchor="middle" font-size="8" fill="currentColor">${x.p}%</text></svg><div>${x.name}<br><small>${x.r} من ${x.n}</small></div></div>`).join('') + '</div>';
+const weak = [...parts].sort((a, b) => a.p - b.p)[0];
+return h + (weak.p < 80 ? `<p>أكثر قسم يحتاج تطوير: <b>${weak.name}</b></p>` : '') + '</div>';
+}
+const review = d => d.map((qs, s) => `<h4 dir="ltr">${NAMES[s]}</h4>` + qs.map((x, i) => `<div dir="ltr" style="text-align:left;margin-bottom:14px">${x.t && x.t !== qs[i - 1]?.t ? `<p><i>${esc(x.t)}</i></p>` : ''}<p><b>${i + 1}. ${esc(x.q)}</b></p>${x.o.map((o, j) => `<div>${j === x.a ? '✅' : j === x.c ? '❌' : '▫️'} ${esc(o)}</div>`).join('')}${x.c === null ? '<small>ما جاوبت</small>' : ''}</div>`).join('')).join('');
+async function history_() {
+const el = document.getElementById('sx-log'), mine = local();
+let rows = [];
+try { const r = await window.sb.from('mock_attempts').select('*').order('created_at', {ascending: false}).limit(20); rows = r.data || []; } catch (e) {}
+if (!rows.length) rows = mine;
+el.innerHTML = rows.length ? '' : '<p class="muted">ما عندك محاولات للحين.</p>';
+rows.forEach(r => {
+const d = r.details || mine.find(m => m.id === r.id)?.details, b = document.createElement('button');
+b.type = 'button'; b.className = 'btn btn-ghost'; b.style.cssText = 'display:block;width:100%;margin-bottom:6px';
+b.textContent = `${new Date(r.created_at).toLocaleDateString('ar-SA-u-ca-gregory')} — ${r.score} من ${r.total}`;
+b.onclick = () => { document.getElementById('sx-view').innerHTML = report(r.score, r.total, d) + (d ? review(d) : '<p class="muted">تفاصيل هذي المحاولة ما هي محفوظة.</p>'); };
+el.append(b);
+});
+}
+async function finish() {
+clearInterval(timer); speechSynthesis.cancel();
+const details = NAMES.map((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZE[s]).map((q, i) => ({t: q.t, q: q.q, o: q.o, a: q.a, c: st.ans[s + '-' + i] ?? null})));
+const all = details.flat(), total = all.length, score = all.filter(x => x.c === x.a).length;
+try { localStorage.removeItem(key()); } catch (e) {}
+sx.innerHTML = `<main style="display:block;overflow:auto;padding:24px">${report(score, total, details)}<p id="sx-msg" dir="rtl" style="text-align:center">جاري الحفظ...</p><p style="text-align:center"><button id="sx-x">إغلاق</button></p></main>`;
+sx.querySelector('#sx-x').onclick = () => { sx.hidden = true; document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); history_(); };
+let msg = 'تعذر حفظ النتيجة في حسابك.', id = 'l' + Date.now();
+try {
+const email = (await window.sb.auth.getSession()).data.session.user.email;
+const row = {user_email: email, score, total};
+let r = await window.sb.from('mock_attempts').insert({...row, details}).select('id').single();
+if (r.error) r = await window.sb.from('mock_attempts').insert(row).select('id').single();
+if (!r.error) { msg = 'انحفظت محاولتك في السجل.'; id = r.data.id; }
+} catch (e) {}
+try { localStorage.setItem(logKey(), JSON.stringify([{id, score, total, details, created_at: new Date().toISOString()}, ...local()].slice(0, 10))); } catch (e) {}
+const el = sx.querySelector('#sx-msg'); if (el) el.textContent = msg;
+}
+document.getElementById('sx-start').onclick = e => {
+const info = document.getElementById('sx-info');
+if (!load() && info.hidden) { info.hidden = false; e.target.textContent = 'يلا نبدأ'; return; }
+info.hidden = true; e.target.textContent = 'ابدأ المحاكي'; open();
+};
+document.querySelector('[data-tab="mock"]').addEventListener('click', history_);
   addEventListener('beforeunload', e => { if (!sx.hidden && sx.querySelector('#sx-next')) e.preventDefault(); });
   // لو حدّث الصفحة أثناء الاختبار يرجع للمحاكي مباشرة
   const app = document.getElementById('app-view');
@@ -1410,7 +1446,7 @@
     #pt-map .cur { outline: 3px solid #12a9c9; }
   </style>
   <button class="btn btn-primary" type="button" id="pt-open" hidden>حدد مستواك</button>
-  <div id="pt-wrap" hidden><form id="pt-box"><h3>اختبار تحديد المستوى</h3><div id="pt-intro" hidden><p>ثلاثة أقسام: الاستماع (٥ مقاطع، ٢٥ دقيقة)، القراءة (٨ قطع، ٥٠ دقيقة)، القواعد (٤٠ سؤال، ٣٠ دقيقة).</p><p class="muted" style="margin:.6rem 0 1rem">إجاباتك ووقتك بيتحفظوا على هذا الجهاز، وتقدر تطلع وترجع تكمل. في النهاية تعرف درجتك وأضعف قسم عندك.</p><button type="button" class="btn btn-primary" id="pt-start">بدء الاختبار</button></div><div id="pt-qs"></div>
+  <div id="pt-wrap" hidden><form id="pt-box"><h3>اختبار تحديد المستوى</h3><div id="pt-intro" hidden><p>ثلاثة أقسام: الاستماع (٥ مقاطع، ٢٥ دقيقة)، القراءة (٨ قطع، ٥٠ دقيقة)، القواعد (٤٠ سؤال، ٣٠ دقيقة).</p><p class="muted" style="margin:.6rem 0 1rem">إجاباتك ووقتك تنحفظ على هذا الجهاز، وتقدر تطلع وترجع تكمل. في النهاية تعرف درجتك وأضعف قسم عندك.</p><button type="button" class="btn btn-primary" id="pt-start">بدء الاختبار</button></div><div id="pt-qs"></div>
     <div id="pt-nav"><div class="pt-bar"><strong id="pt-count"></strong><strong id="pt-time" dir="ltr"></strong></div>
     <div class="pt-bar"><button type="button" class="btn" id="pt-prev">السابق</button><button type="button" class="btn btn-ghost" id="pt-flag">⚑ للمراجعة</button><button type="button" class="btn btn-primary" id="pt-next">التالي</button></div>
     <div id="pt-map"></div></div><p id="pt-result" aria-live="polite" style="margin-bottom:0.8rem;"></p>
@@ -1555,7 +1591,6 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
         e.preventDefault(); speechSynthesis.cancel();
         if (review) { if (++step < 3) return render(); review = false; return summary(); }
         const missing = items.filter((_, i) => !answered(i)).length;
-        if (missing && !force && !warned) { warned = true; $('pt-result').textContent = `باقي ${missing} سؤال بدون إجابة. اضغط مرة أخرى لإنهاء القسم.`; return; }
         const a = items.map(f => f.querySelector('input:checked')?.value ?? '-');
         done.push({ a: a.join(''), r: a.filter(v => v === '0').length, n: a.length });
         save();
@@ -1697,7 +1732,7 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   function draw() {
     const ok = isQuarter(), $ = id => document.getElementById(id);
     $('palm').style.display = ok ? '' : 'none';
-    if ($('ai-form')) { $('ai-form').style.display = ok ? 'flex' : 'none'; $('ai-log').hidden = !ok; $('ai-lock').textContent = ok ? 'أهلاً! أنا مِدادك 👋 اسألني عن قواعد وقراءة STEP.' : LOCK; }
+    if ($('ai-form')) { $('ai-form').style.display = ok ? 'flex' : 'none'; $('ai-log').hidden = !ok; $('ai-lock').textContent = ok ? 'هلا! أنا مِدادك، اسألني أي شي عن الستيب 👋' : LOCK; }
     if (!ok) { $('palm-text').textContent = LOCK; return; }
     const t = secs(), g = Math.sqrt((t % FULL) / FULL), top = 182 - (20 + 105 * g), n = 2 + Math.floor(g * 7), len = 22 + 50 * g;
     let h = '<ellipse cx="90" cy="186" rx="65" ry="9" fill="#c9a15a"/>';
@@ -1742,7 +1777,7 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
       if (error || !data?.answer) throw error;
       out.textContent = data.answer;
       history_.push({ role: 'user', content: q }, { role: 'assistant', content: data.answer });
-    } catch (err) { out.textContent = 'تعذر الوصول لمِدادك. تأكد من تسجيل الدخول وحاول مرة أخرى.'; input.value = q; }
+    } catch (err) { out.textContent = 'ما قدرت أرد عليك الحين، جرّب بعد شوي.'; input.value = q; }
     btn.disabled = false;
   };
 })();
