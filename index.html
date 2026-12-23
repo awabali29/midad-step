@@ -447,7 +447,7 @@
             <span class="price-old">99 ر.س</span>
           </div>
           <p class="muted" style="margin:0 0 1rem;">وصول كامل إلى لوحة التحكم، الجدول، بنك الأسئلة، والمحاكي.</p>
-          <button class="btn btn-primary" onclick="openAuthModal('signup')">اشترك الآن</button>
+          <button class="btn btn-primary" onclick="subscribePlan('monthly')">اشترك الآن</button>
         </div>
         <div class="card featured">
           <span class="pill">الأكثر طلباً</span>
@@ -457,7 +457,7 @@
             <span class="price-old">159 ر.س</span>
           </div>
           <p class="muted" style="margin:0 0 1rem;">مناسب للتحضير الكامل مع متابعة التقدم اليومي. مع المتحدث الصوتي، ومساعد بالذكاء الاصطناعي (قريباً).</p>
-          <button class="btn btn-primary" onclick="openAuthModal('signup')">اشترك الآن</button>
+          <button class="btn btn-primary" onclick="subscribePlan('quarter')">اشترك الآن</button>
         </div>
         </div>
       </section>
@@ -1478,5 +1478,59 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
     #landing-view .hero h1 { background: none; color: var(--text-main); -webkit-text-fill-color: currentColor; font-weight: 800; }
     #hero-hello { color: var(--text-muted); }
   </style>
+  <style>
+    #invoice { margin: auto; width: min(400px, calc(100vw - 32px)); border: 1px solid var(--border-strong); border-radius: 20px; padding: 1.3rem; background: var(--bg-card); color: var(--text-main); }
+    #invoice::backdrop { background: rgba(5,3,12,0.7); }
+    #invoice .row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px dashed var(--border-soft); }
+    #invoice .total { font-size: 1.25rem; font-weight: 800; border: none; }
+    #invoice .code { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
+    #inv-code { flex: 1; min-width: 0; padding: 0.6rem; border-radius: 12px; border: 1px solid var(--border-soft); background: var(--bg-card-2); color: var(--text-main); font: inherit; }
+  </style>
+  <dialog id="invoice" aria-label="الفاتورة">
+    <h3>فاتورة الاشتراك</h3>
+    <div class="row"><span>الباقة</span><strong id="inv-name"></strong></div>
+    <div class="row"><span>السعر</span><span id="inv-price"></span></div>
+    <div class="row"><span>الخصم</span><span id="inv-off"></span></div>
+    <div class="row total"><span>الإجمالي</span><span id="inv-total"></span></div>
+    <div class="code"><input id="inv-code" placeholder="كود الخصم" dir="ltr" autocomplete="off" /><button class="btn" type="button" id="inv-apply">تطبيق</button></div>
+    <p id="inv-msg" class="muted" role="status"></p>
+    <button class="btn btn-primary" type="button" id="inv-pay">ادفع الآن</button>
+    <button class="btn btn-ghost" type="button" onclick="invoice.close()">إلغاء</button>
+  </dialog>
+  <script>
+    (() => {
+      // أكواد الخصم: الكود ونسبة الخصم المئوية
+      const CODES = { MEDAD10: 10 };
+      const PLANS = { monthly: ['اشتراك شهر واحد', 59], quarter: ['اشتراك 3 أشهر', 99] };
+      const $ = id => document.getElementById(id);
+      let plan = 'monthly', code = '';
+      const money = n => `${Number(n.toFixed(2))} ر.س`;
+      const paint = () => {
+        const price = PLANS[plan][1], off = price * (CODES[code] || 0) / 100;
+        $('inv-name').textContent = PLANS[plan][0];
+        $('inv-price').textContent = money(price);
+        $('inv-off').textContent = off ? `- ${money(off)} (${CODES[code]}%)` : money(0);
+        $('inv-total').textContent = money(price - off);
+      };
+      subscribePlan = p => {
+        if (!currentUser) return openAuthModal('signup');
+        if (activeSubscription) return showView('app-view');
+        plan = p; code = ''; $('inv-code').value = ''; $('inv-msg').textContent = ''; paint();
+        $('invoice').showModal();
+      };
+      $('inv-apply').onclick = () => {
+        const c = $('inv-code').value.trim().toUpperCase();
+        code = Object.hasOwn(CODES, c) ? c : '';
+        $('inv-msg').textContent = code ? 'تم تطبيق الخصم ✓' : 'كود الخصم غير صحيح.';
+        paint();
+      };
+      $('inv-pay').onclick = () => {
+        if (!PAY_LINKS[plan]) { $('inv-msg').textContent = 'الدفع الإلكتروني سيتوفر قريباً.'; return; }
+        const url = new URL(PAY_LINKS[plan]);
+        if (code) url.searchParams.set('coupon', code);
+        location.href = url.href;
+      };
+    })();
+  </script>
 </body>
 </html>
