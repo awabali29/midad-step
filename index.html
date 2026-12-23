@@ -6,7 +6,7 @@
   <title>مِداد | ستيب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -315,6 +315,22 @@
     [data-theme="light"] .msg-warn { color: #a16207; }
     .brand-badge img.logo-light, .hero-logo img.logo-light, [data-theme="light"] .brand-badge img.logo-dark, [data-theme="light"] .hero-logo img.logo-dark { display: none; }
     [data-theme="light"] .brand-badge img.logo-light, [data-theme="light"] .hero-logo img.logo-light { display: block; }
+    /* Refresh: identity gradient from the logo */
+    :root { --brand: linear-gradient(120deg, #3b4fc4, #7c2fb0 55%, #12a9c9); }
+    h1, h2, h3, .price-now { font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; }
+    .btn, .nav-btn { border-radius: 999px; cursor: pointer; }
+    .btn-primary { background: var(--brand); border: none; }
+    :focus-visible { outline: 3px solid #12a9c9; outline-offset: 2px; }
+    .card { border-radius: 22px; }
+    #landing-view .hero { background: radial-gradient(60% 70% at 15% 20%, rgba(18,169,201,0.16), transparent), radial-gradient(60% 70% at 85% 80%, rgba(124,47,176,0.22), transparent); border: none; box-shadow: none; padding: 2.5rem 1rem; }
+    #landing-view .hero h1 { font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.45; background: linear-gradient(120deg, var(--text-main) 40%, #8b5cf6 70%, #22b8d6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #landing-view .hero .btn { padding: 0.85rem 2.2rem; font-size: 1.05rem; }
+    #landing-view .card { position: relative; border: 1px solid var(--border-soft); box-shadow: 0 14px 34px rgba(20, 10, 50, 0.14); }
+    #landing-view .card.reveal.shown:hover { transform: translateY(-6px); border-color: var(--border-strong); }
+    .feature-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--brand); color: #fff; margin-bottom: 0.9rem; }
+    .feature-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    #landing-view .card.featured { border: 2px solid transparent; background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box, var(--brand) border-box; }
+    #pricing h2 { text-align: center; margin-top: 2rem; }
   </style>
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem('midad_theme') || 'dark'; } catch (e) {}
@@ -373,14 +389,17 @@
 
       <section id="features" class="grid-3">
         <div class="card">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 15l2 2 5-4"/></svg></span>
           <h3>جدول مذاكرة مخصص</h3>
           <p class="muted">يوزع المهام اليومية بناءً على تاريخ الاختبار، الساعات المتاحة، والقسم الأضعف.</p>
         </div>
         <div class="card">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></span>
           <h3>بنك أسئلة + قارئ صوتي</h3>
           <p class="muted">تدريب فوري مع شرح مفصل وتحكم في اللكنة والسرعة لأسئلة الاستماع.</p>
         </div>
         <div class="card">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>
           <h3>محاكي بمؤقت</h3>
           <p class="muted">تجربة سريعة لقياس النسبة المئوية وحفظ آخر درجة لك.</p>
         </div>
@@ -399,7 +418,7 @@
           <p class="muted" style="margin:0 0 1rem;">وصول كامل إلى لوحة التحكم، الجدول، بنك الأسئلة، والمحاكي.</p>
           <button class="btn btn-primary" onclick="openAuthModal('signup')">اشترك الآن</button>
         </div>
-        <div class="card">
+        <div class="card featured">
           <span class="pill">الأكثر طلباً</span>
           <h3>اشتراك 3 أشهر</h3>
           <div class="price-row">
