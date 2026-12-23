@@ -768,7 +768,8 @@ el.append(b);
 }
 async function finish() {
 clearInterval(timer); speechSynthesis.cancel();
-const details = NAMES.map((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZE[s]).map((q, i) => ({t: q.t, q: q.q, o: q.o, a: q.a, c: st.ans[s + '-' + i] ?? null})));
+const details = NAMES.map((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZE[s]).map((q, i) => ({t: q.t, url: q.url, q: q.q, o: q.o, a: q.a, c: st.ans[s + '-' + i] ?? null})));
+details.forEach((qs, s) => qs.forEach(x => { if (x.c !== null && x.c !== x.a) window.noteMistake?.({ prompt: x.t && s > 1 ? x.t + '\n' + x.q : x.q, options: x.o, answer_index: x.a, chosen: x.c, say: s < 2 ? x.t : '', url: x.url, section: s < 2 ? 'listening' : s < 4 ? 'reading' : 'grammar' }, true); }));
 const all = details.flat(), total = all.length, score = all.filter(x => x.c === x.a).length;
 try { localStorage.removeItem(key()); } catch (e) {}
 sx.classList.add('res');
@@ -1889,7 +1890,7 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
   const save = v => { try { localStorage.setItem(key(), JSON.stringify(v)); } catch (e) {} };
   window.noteMistake = (q, wrong) => {
     const rest = load().filter(x => x.prompt !== q.prompt);
-    if (wrong) rest.push({ prompt: q.prompt, options: q.options, a: q.answer_index, e: q.explanation, k: /read|قراء|استيعاب/i.test(q.section) ? 'reading' : /listen|استماع/i.test(q.section) ? 'listening' : 'grammar' });
+    if (wrong) rest.push({ prompt: q.prompt, options: q.options, a: q.answer_index, e: q.explanation, c: q.chosen, say: q.say, url: q.url, k: /read|قراء|استيعاب/i.test(q.section) ? 'reading' : /listen|استماع/i.test(q.section) ? 'listening' : 'grammar' });
     save(rest);
   };
   document.getElementById('app-nav').insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="mistakes">📁 أخطائي</button>');
@@ -1899,9 +1900,26 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
   function home() {
     box.innerHTML = '';
     if (!load().length) return el('p', 'ما عندك أخطاء للحين. حل من بنك الأسئلة، وأي غلط يتجمع هنا.', box, 'muted');
+    const mix = l => [...l].sort(() => Math.random() - .5);
+    const btn = (text, parent, cls, fn) => { const b = el('button', text, parent, cls); b.type = 'button'; b.onclick = fn; return b; };
     G.forEach(([k, icon, name]) => {
-      const q = load().filter(x => x.k === k), b = el('button', `${icon} ${name} (${q.length})`, box, 'option-btn');
-      b.type = 'button'; b.disabled = !q.length; b.onclick = () => quiz(q.sort(() => Math.random() - .5), 0);
+      const q = load().filter(x => x.k === k), row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px'; box.append(row);
+      btn(`${icon} ${name} (${q.length})`, row, 'option-btn', () => view(q, name)).disabled = !q.length;
+      btn('اختبرني', row, 'btn btn-primary', () => quiz(mix(q), 0)).disabled = !q.length;
+    });
+    btn('اختبرني في كل المجلدات', box, 'btn btn-primary', () => quiz(mix(load()), 0));
+  }
+  const listen = q => { if (!q.say && !q.url) return; const b = el('button', '▶ استمع', box, 'btn btn-ghost'); b.type = 'button'; b.onclick = () => { speechSynthesis.cancel(); if (q.url) return new Audio(q.url).play(); const u = new SpeechSynthesisUtterance(q.say); u.lang = 'en-US'; speechSynthesis.speak(u); }; };
+  function view(list, name) {
+    box.innerHTML = '';
+    el('button', '↩ رجوع', box, 'btn btn-ghost').onclick = home;
+    el('h3', name, box);
+    list.forEach((q, i) => {
+      el('p', `${i + 1}. ${q.prompt}`, box).style.whiteSpace = 'pre-line';
+      listen(q);
+      q.options.forEach((o, j) => { const d = el('div', o, box, 'option-btn'); if (j === q.a) { d.classList.add('correct'); d.textContent = '✓ ' + o; } else if (j === q.c) { d.classList.add('wrong'); d.textContent = '✗ ' + o; } });
+      if (q.e) el('p', 'الشرح: ' + q.e, box, 'muted');
     });
   }
   function quiz(list, i) {
@@ -1909,11 +1927,11 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
     const back = el('button', '↩ رجوع', box, 'btn btn-ghost'); back.onclick = home;
     const q = list[i];
     if (!q) return el('p', 'خلصت أسئلة هذا القسم 👏', box);
-    el('p', `${i + 1} / ${list.length}`, box, 'muted'); el('h3', q.prompt, box);
+    el('p', `${i + 1} / ${list.length}`, box, 'muted'); el('h3', q.prompt, box).style.whiteSpace = 'pre-line'; listen(q);
     const after = document.createElement('div');
     const btns = q.options.map((o, j) => { const b = el('button', o, box, 'option-btn'); b.type = 'button'; b.onclick = () => {
       btns.forEach((x, n) => { x.disabled = true; if (n === q.a) x.classList.add('correct'); });
-      if (j === q.a) save(load().filter(x => x.prompt !== q.prompt)); else b.classList.add('wrong');
+      q.c = j; if (j === q.a) save(load().filter(x => x.prompt !== q.prompt)); else b.classList.add('wrong');
       const info = el('p', q.e ? 'الشرح: ' + q.e : '', after, 'muted');
       if (!q.e) { info.textContent = 'مِدادك يشرح…'; sb.functions.invoke('tutor', { body: { messages: [{ role: 'user', content: `اشرح باختصار ليش الإجابة الصحيحة "${q.options[q.a]}" للسؤال: ${q.prompt}` }] } }).then(({ data }) => { info.textContent = data?.answer || 'الشرح متاح لمشتركي 3 أشهر، أو جرب بعد شوي.'; }); }
       el('button', 'التالي', after, 'btn btn-primary').onclick = () => quiz(list, i + 1);
@@ -2336,5 +2354,12 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>h1,h2,h3,.shots figcaption{font-family:'Readex Pro','Tajawal',sans-serif}#sub-meta{margin:.4rem 0;font-size:.85rem}</style>
 <script>(()=>{const a=document.getElementById('acc-info'),s=document.getElementById('sub-meta');if(a&&s)a.after(s)})();</script>
+<script>(()=>{
+history.scrollRestoration='manual';
+const base=showView;
+showView=id=>{const fresh=!document.getElementById(id).classList.contains('active');base(id);if(fresh)setTimeout(()=>scrollTo(0,0),100);};
+document.addEventListener('click',e=>{const m=document.getElementById('account-menu');if(m&&!m.hidden&&!e.target.closest('#account-menu,#account-btn'))m.hidden=true;},true);
+})();</script>
+<style>#mistakes-list button:disabled{opacity:.4}</style>
 </body>
 </html>
