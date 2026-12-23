@@ -1156,6 +1156,7 @@ const res = await sb.auth.signInWithPassword({ email, password });
 
     function renderSchedule() {
       const list = document.getElementById('schedule-list');
+      if (!list) return;
       if (!state.schedule.length) {
         list.innerHTML = '<p class="muted">لا يوجد جدول محفوظ بعد.</p>';
         return;
@@ -1353,7 +1354,7 @@ document.getElementById('bank-explanation').textContent = `الشرح: ${q.expla
       }
     }
 
-    if (state.examDate) document.getElementById('exam-date').value = state.examDate;
+    if (state.examDate && document.getElementById('exam-date')) document.getElementById('exam-date').value = state.examDate;
     syncSession();
   </script>
   <script>
@@ -1675,7 +1676,7 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
     #hero-hello[hidden] { display: none; }
   </style>
   <script>
-    document.getElementById('exam-date').addEventListener('change', e => {
+    document.getElementById('exam-date')?.addEventListener('change', e => {
       state.examDate = e.target.value;
       try { localStorage.setItem('midad_exam_date', state.examDate); } catch (err) {}
       if (!state.examDate) { const d = document.getElementById('kpi-days'); d.textContent = '--'; d.style.setProperty('--pct', '0%'); }
@@ -2003,7 +2004,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
     document.body.classList.add('pp'); addEventListener('afterprint', () => document.body.classList.remove('pp'), { once: true }); print();
   };
   // أيقونات مداد بدل الإيموجي
-  const I = { '🔥': 'M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 2 2 2 2 2s2-3 1-7z', '🌴': 'M12 21c0-5 0-8 1-11M13 10C10 6 6 7 4 10M13 10c3-4 6-3 8 0M13 10c-1-4 1-6 4-7M13 10c-2-4-5-5-7-4', '🔒': 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', '📖': 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14', '🎧': 'M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z', '✍': 'M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3', '📁': 'M3 6h6l2 2h10v11H3z', '📈': 'M4 4v16h16M7 15l4-4 3 2 5-6', '⏳': 'M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9', '⚑': 'M6 21V4h12l-3 4 3 4H6', '✓': 'M5 13l4 4L19 7', '✅': 'M5 13l4 4L19 7', '✕': 'M6 6l12 12M18 6L6 18', '❌': 'M6 6l12 12M18 6L6 18', '🎯': 'M12 3a9 9 0 100 18 9 9 0 000-18zm0 5a4 4 0 100 8 4 4 0 000-8z', '🔊': 'M4 10v4h4l5 4V6l-5 4zM16 9c2 2 2 4 0 6', '🤍': 'M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z', '👋': '', '👏': '', '🎉': '' };
+  const I = { '🔥': 'M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 2 2 2 2 2s2-3 1-7z', '🌴': 'M13 10C10 6 6 7 4 10M13 10c3-4 6-3 8 0M13 10c-1-4 1-6 4-7M13 10c-2-4-5-5-7-4', '🔒': 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3', '📖': 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14', '🎧': 'M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z', '✍': 'M4 20l4-1L19 8l-3-3L5 16zM13 8l3 3', '📁': 'M3 6h6l2 2h10v11H3z', '📈': 'M4 4v16h16M7 15l4-4 3 2 5-6', '⏳': 'M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9', '⚑': 'M6 21V4h12l-3 4 3 4H6', '✓': 'M5 13l4 4L19 7', '✅': 'M5 13l4 4L19 7', '✕': 'M6 6l12 12M18 6L6 18', '❌': 'M6 6l12 12M18 6L6 18', '🎯': 'M12 3a9 9 0 100 18 9 9 0 000-18zm0 5a4 4 0 100 8 4 4 0 000-8z', '🔊': 'M4 10v4h4l5 4V6l-5 4zM16 9c2 2 2 4 0 6', '🤍': 'M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z', '👋': '', '👏': '', '🎉': '' };
   const C = { '🔥': '#f97316', '🌴': '#22a35a', '🔒': '#e6a700', '📖': '#3b82f6', '🎧': '#8b5cf6', '✍': '#ec4899', '📁': '#f5b301', '📈': '#12a9c9', '⏳': '#a855f7', '⚑': '#ef4444', '✓': '#16a34a', '✅': '#16a34a', '❌': '#ef4444', '🎯': '#ef4444', '🔊': '#12a9c9', '🤍': '#ec4899' };
   const re = new RegExp('(' + Object.keys(I).join('|') + ')\\uFE0F?', 'u');
   const fix = root => {
@@ -2014,7 +2015,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
       while (n && (m = n.data.match(re))) {
         const hit = n.splitText(m.index), rest = hit.splitText(m[0].length), head = !!n.parentElement.closest('#sub-tools h3') && (m[1] === '🔥' || m[1] === '⏳');
         if (head || !I[m[1]] || n.parentElement.closest('option,svg')) hit.remove();
-        else { const e = document.createElement('span'); e.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="' + I[m[1]] + '"/></svg>'; if (C[m[1]]) e.style.color = C[m[1]]; hit.replaceWith(e); }
+        else { const e = document.createElement('span'); e.innerHTML = '<svg class="ic" viewBox="0 0 24 24">' + (m[1] === '🌴' ? '<path style="stroke:#8a5a2b;stroke-width:3" d="M12 21c0-5 0-8 1-11"/>' : '') + '<path d="' + I[m[1]] + '"/></svg>'; if (C[m[1]]) e.style.color = C[m[1]]; hit.replaceWith(e); }
         n = rest;
       }
     });
@@ -2066,13 +2067,42 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
     if ($('pen') || !img || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
     const r = img.getBoundingClientRect(), pen = document.createElement('div');
     pen.id = 'pen'; pen.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    pen.innerHTML = '<svg viewBox="0 0 24 60"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#12a9c9"/><stop offset="1" stop-color="#7c2fb0"/></linearGradient></defs><path fill="url(#pg)" d="M4 60V10Q4 1 12 1t8 9v50z"/><path fill="none" stroke="#fff" stroke-width="2" d="M17 12v26M4 49h16M4 54h16"/></svg>';
+    pen.innerHTML = '<svg class="barrel" viewBox="0 0 24 60"><path d="M3 60V9q0-5 3-6l1 57zM9 60L8 7q0-6 7-6t7 7v52z"/><path class="cap" d="M8 13h14"/></svg>';
     pen.appendChild(img.cloneNode()).style.cssText = 'width:100%;height:100%;object-fit:contain';
     document.body.appendChild(pen); badge.style.visibility = 'hidden';
     const t = { duration: 900, easing: 'ease-in-out' };
     pen.firstChild.animate([{ transform: 'translateX(-50%) scaleY(0)' }, { transform: 'translateX(-50%) scaleY(1)', offset: .45 }, { transform: 'translateX(-50%) scaleY(1)', offset: .65 }, { transform: 'translateX(-50%) scaleY(0)' }], t);
     pen.animate([{ transform: 'none' }, { transform: `translateY(${r.height}px)`, offset: .45 }, { transform: `translateY(${r.height}px)`, offset: .65 }, { transform: 'none' }], t).onfinish = () => { pen.remove(); badge.style.visibility = ''; go(); };
   };
+})();
+</script>
+<style>
+  #pen .barrel { fill: #fff; } #pen .cap { stroke: #2a1656; stroke-width: 2; }
+  [data-theme="light"] #pen .barrel { fill: #3b2a86; } [data-theme="light"] #pen .cap { stroke: #fff; }
+  #palm-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+  #palm-msg { max-width: 140px; padding: 0.6rem 0.8rem; border-radius: 14px; border: 1px solid var(--border-soft); background: var(--bg-card-2); font-size: 0.85rem; line-height: 1.7; transition: opacity 0.6s; }
+</style>
+<script>
+(() => {
+  const base = switchAppTab;
+  switchAppTab = tab => { base(tab); try { sessionStorage.setItem('midad_tab', tab); } catch (e) {} };
+  let saved = null;
+  try { saved = sessionStorage.getItem('midad_tab'); } catch (e) {}
+  if (saved && saved !== 'dashboard') {
+    const view = document.getElementById('app-view');
+    const restore = () => setTimeout(() => { if (document.getElementById('tab-' + saved)) switchAppTab(saved); }, 50);
+    const watch = new MutationObserver(() => { if (view.classList.contains('active')) { watch.disconnect(); restore(); } });
+    if (view.classList.contains('active')) restore(); else watch.observe(view, { attributes: true });
+  }
+  const palm = document.getElementById('palm');
+  if (!palm) return;
+  const row = document.createElement('div'), msg = document.createElement('div');
+  row.id = 'palm-row'; msg.id = 'palm-msg';
+  palm.before(row); row.append(palm, msg);
+  const M = ['كل دقيقة تذاكرها تكبر نخلتك', 'خطوة صغيرة اليوم، درجة أعلى بكرة', 'استمر، أنت ماشي صح', 'ركّز على قسم واحد وبتلاحظ الفرق', 'تعبك اليوم تحصده يوم الاختبار'];
+  let i = Math.floor(Math.random() * M.length);
+  msg.textContent = M[i];
+  setInterval(() => { msg.style.opacity = 0; setTimeout(() => { msg.textContent = M[++i % M.length]; msg.style.opacity = 1; }, 600); }, 90000);
 })();
 </script>
 </body>
