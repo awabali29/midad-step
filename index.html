@@ -2375,7 +2375,9 @@ const txt=bar.querySelector('span'),acts=bar.querySelector('div');let timer,last
 const hide=()=>{clearTimeout(timer);bar.classList.remove('on')};
 function show(msg,buttons=[]){
  const sx=document.getElementById('sx');if(sx&&!sx.hidden)return;
- hide();last=Date.now();txt.textContent='';acts.innerHTML='';bar.classList.add('on');
+ hide();const fab=document.getElementById('ai-fab'),r=fab&&fab.getBoundingClientRect();
+ if(r&&r.width){bar.style.left=(r.right+6)+'px';bar.style.bottom=(innerHeight-r.bottom)+'px';bar.style.width='min(340px,'+(innerWidth-r.right-16)+'px)'}
+ last=Date.now();txt.textContent='';acts.innerHTML='';bar.classList.add('on');
  let i=0;const type=()=>{txt.textContent=msg.slice(0,++i);
   if(i<msg.length){timer=setTimeout(type,/[،؟!.]/.test(msg[i-1])?260:35+Math.random()*45);return}
   buttons.concat([['بعدين',()=>{}]]).forEach(([t,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{hide();fn()};acts.append(b)});
@@ -2398,5 +2400,10 @@ const hello=()=>{if(!app.classList.contains('active'))return;
  show(`حيّاك الله ${n}! كيف حاب نبدأ اليوم؟`,[[tested?'نبدأ تدريب':'نحدد مستواك',()=>{const p=document.getElementById('pt-open');if(!tested&&p&&!p.hidden)p.click();else switchAppTab('bank')}]])};
 new MutationObserver(hello).observe(app,{attributes:true,attributeFilter:['class']});hello();
 })();</script>
+<style>
+#mbar{left:88px;right:auto;bottom:20px;width:min(340px,calc(100vw - 100px));margin:0;box-sizing:border-box;border-radius:22px 22px 22px 6px;opacity:0;transform:translateX(-24px);clip-path:inset(0 100% 0 0 round 22px);transition:clip-path .7s cubic-bezier(.65,0,.35,1),transform .7s cubic-bezier(.65,0,.35,1),opacity .3s .4s,visibility .7s}
+#mbar.on{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 22px);transition:clip-path .7s cubic-bezier(.65,0,.35,1),transform .7s cubic-bezier(.65,0,.35,1),opacity .2s,visibility 0s}
+@media(prefers-reduced-motion:reduce){#mbar{transition:none}}
+</style>
 </body>
 </html>
