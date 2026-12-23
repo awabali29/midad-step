@@ -651,10 +651,24 @@
     // قسم فاضي في قاعدة البيانات يتعبّى بالأسئلة التجريبية
     bank = NAMES.flatMap((_, i) => { const d = db.filter(q => q.s === i + 1); return d.length ? d : SAMPLE.filter(q => q.s === i + 1); });
   }
-  async function open() {
-    await fetchBank();
+  function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function build() {
+const [L, R, G] = window.POOL || [[], [], []];
+return [L, R, [['', G]]].flatMap((pool, k) => {
+const extra = pool.flatMap(([t, qs]) => qs.map(str => { const [q, ...o] = str.split('|'); return {t, q, o, a: 0}; }));
+const seen = new Set(), groups = new Map();
+[...bank.filter(x => Math.ceil(x.s / 2) === k + 1), ...extra].forEach(x => { if (seen.has((x.t || '') + x.q)) return; seen.add((x.t || '') + x.q); const g = x.url || x.t || x.q; groups.set(g, [...(groups.get(g) || []), x]); });
+const all = shuffle([...groups.values()]).flat().map(x => { const o = shuffle(x.o.map((v, i) => [v, i === x.a])); return {...x, o: o.map(v => v[0]), a: o.findIndex(v => v[1])}; });
+const n = SIZE[k * 2];
+return [...all.slice(0, n).map(x => ({...x, s: k * 2 + 1})), ...all.slice(n, n + SIZE[k * 2 + 1]).map(x => ({...x, s: k * 2 + 2}))];
+});
+}
+async function open() {
+await fetchBank();
     st = load() || {sec:0,i:0,ans:{},played:{},end:Date.now() + 90 * 60000};
-    save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overflow = 'hidden';
+if (!st.bank) st.bank = build();
+bank = st.bank;
+save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overflow = 'hidden';
     document.documentElement.requestFullscreen?.().catch(() => {});
     clearInterval(timer); timer = setInterval(tick, 1000); render();
   }
@@ -726,14 +740,6 @@ const weak = [...parts].sort((a, b) => a.p - b.p)[0];
 if (weak && weak.p < 80) h += `<p>أكثر قسم يحتاج تطوير: <b>${weak.name}</b></p>`;
 return h + '<p><small>الدرجة تقديرية بأوزان القراءة والقواعد والاستماع، بدون التحليل الكتابي.</small></p></div>';
 }
-function mistakes() {
-const seen = new Set(), out = [];
-local().forEach(a => (a.details || []).forEach((qs, s) => qs.forEach(x => { const k = (x.t || '') + x.q; if (seen.has(k)) return; seen.add(k); if (x.c !== x.a) out.push({...x, s}); })));
-document.getElementById('mistakes-list').innerHTML = out.length ? NAMES.map((n, s) => { const q = out.filter(x => x.s === s); return q.length ? `<details style="margin-bottom:10px"><summary dir="ltr">📁 ${n} (${q.length})</summary>${q.map((x, i) => `<div dir="ltr" style="text-align:left;margin:12px 0">${x.t ? `<p><i>${esc(x.t)}</i></p>` : ''}<p><b>${i + 1}. ${esc(x.q)}</b></p>${x.o.map((o, j) => `<div>${j === x.a ? '✅' : j === x.c ? '❌' : '▫️'} ${esc(o)}</div>`).join('')}</div>`).join('')}</details>` : ''; }).join('') : '<p class="muted">ما عندك أخطاء محفوظة. حل المحاكي وبتتجمع هنا.</p>';
-}
-document.getElementById('app-nav').insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="mistakes">مجلد الأخطاء</button>');
-document.getElementById('app-nav').lastElementChild.onclick = () => { switchAppTab('mistakes'); mistakes(); };
-document.getElementById('tab-mock').parentElement.insertAdjacentHTML('beforeend', '<div id="tab-mistakes" class="app-tab" style="display:none"><div class="card"><h3>مجلد الأخطاء</h3><div id="mistakes-list"></div></div></div>');
 const review = d => d.map((qs, s) => `<h4 dir="ltr">${NAMES[s]}</h4>` + qs.map((x, i) => `<div dir="ltr" style="text-align:left;margin-bottom:14px">${x.t && x.t !== qs[i - 1]?.t ? `<p><i>${esc(x.t)}</i></p>` : ''}<p><b>${i + 1}. ${esc(x.q)}</b></p>${x.o.map((o, j) => `<div>${j === x.a ? '✅' : j === x.c ? '❌' : '▫️'} ${esc(o)}</div>`).join('')}${x.c === null ? '<small>ما جاوبت</small>' : ''}</div>`).join('')).join('');
 async function history_() {
 const el = document.getElementById('sx-log'), mine = local();
@@ -755,6 +761,10 @@ const details = NAMES.map((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZ
 const all = details.flat(), total = all.length, score = all.filter(x => x.c === x.a).length;
 try { localStorage.removeItem(key()); } catch (e) {}
 sx.classList.add('res');
+sx.innerHTML = '<div class="rp-wait" dir="rtl"><div class="rp-spin"></div><p>نصحح إجاباتك ونحسب درجتك…</p></div>';
+await new Promise(r => setTimeout(r, 2200));
+sx.firstElementChild.style.opacity = 0;
+await new Promise(r => setTimeout(r, 400));
 sx.innerHTML = `<button id="sx-x" type="button">✕ الرئيسية</button><main style="display:block;overflow:auto;padding:64px 20px 24px">${report(score, total, details)}<p id="sx-msg" dir="rtl" style="text-align:center">جاري الحفظ...</p></main>`;
 sx.querySelector('#sx-x').onclick = () => { sx.hidden = true; sx.classList.remove('res'); document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); switchAppTab('dashboard'); history_(); };
 let msg = 'تعذر حفظ النتيجة في حسابك.', id = 'l' + Date.now();
@@ -1190,7 +1200,8 @@ const res = await sb.auth.signInWithPassword({ email, password });
       });
       const list = getFilteredQuestions();
       const q = list[bankIndex % list.length];
-      document.getElementById('bank-explanation').textContent = `الشرح: ${q.explanation || ''}`;
+      window.noteMistake?.(q, idx !== correctIdx);
+document.getElementById('bank-explanation').textContent = `الشرح: ${q.explanation || ''}`;
 
       const key = `${q.section}:${q.prompt}`;
       if (!state.answeredIds.includes(key)) {
@@ -1412,7 +1423,8 @@ const res = await sb.auth.signInWithPassword({ email, password });
           const hi = $('hero-hello'); hi.textContent = m.full_name ? `مرحباً ${m.full_name}` : ''; hi.hidden = !activeSubscription || !m.full_name; }, 600);
         if (m.full_name && greeted !== user.id) { greeted = user.id; const t = $('hello'); t.textContent = `مرحباً ${m.full_name}!`; t.hidden = false; setTimeout(() => { t.hidden = true; }, 4000); }
         $('acc-name').textContent = m.full_name || 'حسابي';
-        $('acc-info').textContent = [user.email, m.gender && 'الجنس: ' + m.gender, m.phone && 'الجوال: ' + m.phone].filter(Boolean).join('\n');
+        $('acc-edit').style.display = m.full_name && m.phone ? 'none' : '';
+$('acc-info').textContent = [user.email, m.gender && 'الجنس: ' + m.gender, m.phone && 'الجوال: ' + m.phone].filter(Boolean).join('\n');
         if (isNew && !m.full_name && !skipped) openForm();
       };
       btn.onclick = () => { $('account-menu').hidden = !$('account-menu').hidden; };
@@ -1422,7 +1434,7 @@ const res = await sb.auth.signInWithPassword({ email, password });
       $('profile-box').onsubmit = async e => {
         e.preventDefault();
         const { data, error } = await sb.auth.updateUser({ data: { full_name: $('pf-name').value.trim(), gender: $('pf-gender').value, phone: $('pf-phone').value.trim() } });
-        if (error) { $('pf-msg').textContent = 'تعذر الحفظ، حاول مرة أخرى.'; return; }
+        if (error) { $('pf-msg').textContent = 'ما انحفظ. ممكن رقم الجوال مسجل بحساب ثاني.'; return; }
         $('pf-msg').textContent = ''; $('profile-wrap').hidden = true; show(data.user);
       };
       sb.auth.onAuthStateChange((_event, session) => setTimeout(() => show(session?.user), 0));
@@ -1512,6 +1524,7 @@ const res = await sb.auth.signInWithPassword({ email, password });
       'She is as ___ as her mother.|kind|kinder|kindest|more kind','___ he was tired, he kept working.|Although|Because|So|Despite','___ the rain, we went out.|Despite|Although|However|Because','He studied hard ___ he could pass.|so that|unless|although|whereas',
       'You ___ wear a seat belt. It is the law.|must|might|would|could have','You ___ see a doctor; you look pale.|should|shall have|would|used','I am interested ___ science.|in|on|at|for','The class starts ___ 8 o’clock.|at|in|on|by the',
       'She is good ___ drawing.|at|in the|on|of','Never ___ such a view.|have I seen|I have seen|I saw|saw I have','He asked me where I ___.|lived|do I live|did I live|living','You are coming, ___?|aren’t you|isn’t it|don’t you|are you'];
+      window.POOL = [L, R, G];
       L.push(['Attention passengers. Flight 208 to Dammam has been delayed by forty minutes due to heavy fog. Passengers should remain near gate twelve, where free water is available.',['Why is the flight delayed?|Fog|Rain|A repair|Late crew','How long is the delay?|40 minutes|12 minutes|2 hours|20 minutes','Where should passengers wait?|Near gate 12|At the entrance|On the plane|At gate 8','What is free?|Water|Meals|Tickets|Internet']],
 ['Woman: I want to join the English club. Student: Great! We meet every Monday after the last class in room five. It is free, but you need to bring a notebook.',['What does the woman want?|To join a club|To buy a book|To change class|To book a room','When does the club meet?|Monday|Sunday|Tuesday|Thursday','Where do they meet?|Room 5|The library|Room 2|The hall','What should she bring?|A notebook|Money|A laptop|A photo']]);
 R.push(['Sea turtles lay their eggs on sandy beaches at night. The temperature of the sand affects whether the young are male or female. Bright lights can confuse hatchlings and lead them away from the sea.',['Where do turtles lay eggs?|On beaches|In deep water|In forests|On rocks','What affects the sex of the young?|Sand temperature|Water salt|Moonlight|Egg size','Bright lights can:|Confuse hatchlings|Warm the eggs|Feed them|Stop the tide','Eggs are laid:|At night|At noon|In the morning|All day','“Hatchlings” are:|Newly born animals|Old turtles|Fishermen|Nests']],
@@ -1737,7 +1750,11 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   dash.insertAdjacentHTML('afterbegin', '<div class="card" id="palm-card"><h3>نخلتك 🌴</h3><svg id="palm" viewBox="0 0 180 200"></svg><p id="palm-text" class="muted"></p></div>');
   const uid = () => currentUser?.id || 'guest';
   const key = () => 'midad_study_' + uid();
-  const secs = () => { try { return Number(localStorage.getItem(key())) || 0; } catch (e) { return 0; } };
+  const secs = () => { let v = 0; try { v = Number(localStorage.getItem(key())) || 0; } catch (e) {} return Math.max(v, Number(currentUser?.user_metadata?.study_secs) || 0); };
+  let session = 0, synced = 0;
+  const sync = () => { const t = secs(); if (currentUser && t > synced) { synced = t; sb.auth.updateUser({ data: { study_secs: t } }); } };
+  setInterval(sync, 300000);
+  addEventListener('visibilitychange', () => { if (document.hidden) sync(); });
   const FULL = 10 * 3600;
   const LOCK = 'متاح في اشتراك 3 أشهر فقط 🔒';
   const isQuarter = () => {
@@ -1767,7 +1784,7 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   setInterval(() => {
     const test = document.getElementById('pt-wrap');
     const studying = document.getElementById('app-view').classList.contains('active') || (test && !test.hidden);
-    if (studying && isQuarter() && !document.hidden && Date.now() - last < 120000) { try { localStorage.setItem(key(), secs() + 1); } catch (e) {} }
+    if (studying && isQuarter() && !document.hidden && Date.now() - last < 120000 && ++session > 600) { try { localStorage.setItem(key(), secs() + 1); } catch (e) {} }
     if (studying) draw();
   }, 1000);
   draw();
@@ -1807,6 +1824,51 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
 </style>
 <script>
 (() => { try { if (localStorage.getItem('midad_forget') === '1' && !document.cookie.includes('midad_alive=1')) sb.auth.signOut({ scope: 'local' }); } catch (e) {} })();
+</script>
+<style>
+.rp-wait{margin:auto;text-align:center;transition:opacity .4s;animation:rp-up .5s both}.rp-spin{width:64px;height:64px;margin:auto;border-radius:50%;border:5px solid #8884;border-top-color:#7c2fb0;animation:rp-turn 1s linear infinite}@keyframes rp-turn{to{transform:rotate(360deg)}}
+</style>
+<script>
+(() => {
+  const G = [['reading', '📖', 'القراءة Reading'], ['listening', '🎧', 'الاستماع Listening'], ['grammar', '✍️', 'القواعد Grammar']];
+  const key = () => 'midad_mist_' + (currentUser?.id || 'guest');
+  const load = () => { try { return JSON.parse(localStorage.getItem(key())) || []; } catch (e) { return []; } };
+  const save = v => { try { localStorage.setItem(key(), JSON.stringify(v)); } catch (e) {} };
+  window.noteMistake = (q, wrong) => {
+    const rest = load().filter(x => x.prompt !== q.prompt);
+    if (wrong) rest.push({ prompt: q.prompt, options: q.options, a: q.answer_index, e: q.explanation, k: /read|قراء|استيعاب/i.test(q.section) ? 'reading' : /listen|استماع/i.test(q.section) ? 'listening' : 'grammar' });
+    save(rest);
+  };
+  document.getElementById('app-nav').insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="mistakes">📁 أخطائي</button>');
+  document.getElementById('tab-mock').parentElement.insertAdjacentHTML('beforeend', '<div id="tab-mistakes" class="app-tab" style="display:none"><div class="card"><h3>مجلد الأخطاء</h3><div id="mistakes-list"></div></div></div>');
+  const box = document.getElementById('mistakes-list');
+  const el = (tag, text, parent, cls) => { const n = document.createElement(tag); n.textContent = text; n.dir = 'auto'; if (cls) n.className = cls; parent.append(n); return n; };
+  function home() {
+    box.innerHTML = '';
+    if (!load().length) return el('p', 'ما عندك أخطاء للحين. حل من بنك الأسئلة، وأي غلط يتجمع هنا.', box, 'muted');
+    G.forEach(([k, icon, name]) => {
+      const q = load().filter(x => x.k === k), b = el('button', `${icon} ${name} (${q.length})`, box, 'option-btn');
+      b.type = 'button'; b.disabled = !q.length; b.onclick = () => quiz(q.sort(() => Math.random() - .5), 0);
+    });
+  }
+  function quiz(list, i) {
+    box.innerHTML = '';
+    const back = el('button', '↩ رجوع', box, 'btn btn-ghost'); back.onclick = home;
+    const q = list[i];
+    if (!q) return el('p', 'خلصت أسئلة هذا القسم 👏', box);
+    el('p', `${i + 1} / ${list.length}`, box, 'muted'); el('h3', q.prompt, box);
+    const after = document.createElement('div');
+    const btns = q.options.map((o, j) => { const b = el('button', o, box, 'option-btn'); b.type = 'button'; b.onclick = () => {
+      btns.forEach((x, n) => { x.disabled = true; if (n === q.a) x.classList.add('correct'); });
+      if (j === q.a) save(load().filter(x => x.prompt !== q.prompt)); else b.classList.add('wrong');
+      const info = el('p', q.e ? 'الشرح: ' + q.e : '', after, 'muted');
+      if (!q.e) { info.textContent = 'مِدادك يشرح…'; sb.functions.invoke('tutor', { body: { messages: [{ role: 'user', content: `اشرح باختصار ليش الإجابة الصحيحة "${q.options[q.a]}" للسؤال: ${q.prompt}` }] } }).then(({ data }) => { info.textContent = data?.answer || 'الشرح متاح لمشتركي 3 أشهر، أو جرب بعد شوي.'; }); }
+      el('button', 'التالي', after, 'btn btn-primary').onclick = () => quiz(list, i + 1);
+    }; return b; });
+    box.append(after);
+  }
+  document.getElementById('app-nav').lastElementChild.onclick = () => { switchAppTab('mistakes'); home(); };
+})();
 </script>
 </body>
 </html>
