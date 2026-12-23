@@ -481,9 +481,9 @@
     <section class="faq"><h2>أسئلة شائعة</h2><details class="card"><summary>من وين أبدأ مذاكرتي؟</summary><p class="muted">ابدأ باختبار تحديد المستوى، واعرف أضعف قسم عندك وركز عليه، وبعدها قيس تطورك بالمحاكي.</p></details><details class="card"><summary>وش أقسام اختبار STEP وأوزانها؟</summary><p class="muted">القراءة 40%، والقواعد 30%، والاستماع 20%، والتحليل الكتابي 10%.</p></details><details class="card"><summary>وين أراجع أخطائي؟</summary><p class="muted">أي غلط في بنك الأسئلة يتجمع في «أخطائي»، وتقدر تختبر نفسك فيه لين تتقنه. وحالياً ينحفظ على نفس الجهاز.</p></details><details class="card"><summary>أقدر أذاكر من الجوال؟</summary><p class="muted">ايه، المنصة تشتغل من المتصفح على الجوال والتابلت والكمبيوتر.</p></details><details class="card"><summary>هل درجة المحاكي هي درجتي الرسمية؟</summary><p class="muted">لا، هي درجة تقديرية تساعدك تعرف مستواك.</p></details></section>
   <!-- روابط التواصل: غيّر # بالرابط حقك -->
     <div class="social"><p>تابعنا وتواصل معنا</p>
-      <a href="#" aria-label="تلجرام" style="background:#229ed9"><i class="fa-brands fa-telegram"></i></a>
+      <a href="https://t.me/midad_step" target="_blank" rel="noopener" aria-label="تلجرام" style="background:#229ed9"><i class="fa-brands fa-telegram"></i></a>
       <a href="#" aria-label="واتساب" style="background:#1faa59"><i class="fa-brands fa-whatsapp"></i></a>
-      <a href="#" aria-label="تيك توك" style="background:#111"><i class="fa-brands fa-tiktok"></i></a>
+      <a href="https://www.tiktok.com/@midad_step" target="_blank" rel="noopener" aria-label="تيك توك" style="background:#111"><i class="fa-brands fa-tiktok"></i></a>
     </div>
   </main>
 
@@ -2083,11 +2083,9 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   };
   $('today-task').closest('.card').hidden = true;
   // الأسئلة الشائعة والتواصل للمشترك
-  $('app-nav').insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="help">الأسئلة والتواصل</button>');
-  $('tab-dashboard').parentElement.insertAdjacentHTML('beforeend', '<div id="tab-help" class="app-tab" style="display:none"></div>');
-  ['.faq', '.social'].forEach(q => { const n = document.querySelector('#landing-view ' + q) || document.querySelector(q); if (n) $('tab-help').appendChild(n.cloneNode(true)); });
-  $('app-nav').lastElementChild.onclick = () => switchAppTab('help');
-  // حركة القلم
+    $('tab-dashboard').parentElement.insertAdjacentHTML('beforeend', '<div id="help-bottom"></div>');
+  ['.faq', '.social'].forEach(q => { const n = document.querySelector('#landing-view ' + q) || document.querySelector(q); if (n) $('help-bottom').appendChild(n.cloneNode(true)); });
+    // حركة القلم
   const brand = document.querySelector('.brand');
   const go = () => { if (currentUser && activeSubscription) { showView('app-view'); switchAppTab('dashboard'); } else showView('landing-view'); scrollTo(0, 0); };
   brand.onclick = () => {
@@ -2175,5 +2173,13 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   renderSchedule();
 })();
 </script>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  button, summary, label, a, .brand, .card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  :focus:not(:focus-visible) { outline: none; }
+  #schedule-list { scrollbar-width: none; }
+  #schedule-list::-webkit-scrollbar { display: none; }
+  #help-bottom { margin-top: 2rem; }
+</style>
 </body>
 </html>
