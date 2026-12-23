@@ -1553,7 +1553,10 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   </script>
 <style>
   #palm-card { text-align: center; margin-bottom: 1rem; } #palm { width: 180px; height: 200px; }
-  #ai-log { max-height: 50vh; overflow-y: auto; } #ai-log p { white-space: pre-wrap; margin: .5rem 0; }
+  #ai-float { position: fixed; left: 16px; bottom: 16px; z-index: 50; }
+  #ai-fab { width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; font-size: 1.4rem; color: #fff; background: linear-gradient(135deg, #3b4fc4, #7c2fb0); box-shadow: 0 4px 14px #0006; }
+  #ai-panel { position: absolute; bottom: 68px; left: 0; width: min(340px, calc(100vw - 32px)); margin: 0; background: var(--bg-card); }
+  #ai-log { max-height: 40vh; overflow-y: auto; } #ai-log p { white-space: pre-wrap; margin: .5rem 0; }
   #ai-form { display: flex; gap: 8px; } #ai-q { flex: 1; min-width: 0; padding: .7rem; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--bg-card); color: var(--text-main); }
 </style>
 <script>
@@ -1597,10 +1600,13 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   }, 1000);
   draw();
 
-  const nav = document.getElementById('app-nav');
-  nav.insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="ai">المساعد الذكي</button>');
-  nav.lastElementChild.onclick = () => switchAppTab('ai');
-  dash.parentElement.insertAdjacentHTML('beforeend', '<div id="tab-ai" class="app-tab" style="display:none"><div class="card"><h3>المساعد الذكي</h3><p class="muted" id="ai-lock"></p><div id="ai-log" aria-live="polite"></div><form id="ai-form"><input id="ai-q" maxlength="2000" required placeholder="مثلاً: متى أستخدم since و for؟"><button class="btn btn-primary">إرسال</button></form></div></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="ai-float" hidden><div id="ai-panel" class="card" hidden><h3>المساعد الذكي</h3><p class="muted" id="ai-lock"></p><div id="ai-log" aria-live="polite"></div><form id="ai-form"><input id="ai-q" maxlength="2000" required placeholder="اكتب سؤالك…"><button class="btn btn-primary">إرسال</button></form></div><button type="button" id="ai-fab" aria-label="المساعد الذكي" aria-expanded="false">✨</button></div>');
+  const panel = document.getElementById('ai-panel'), fab = document.getElementById('ai-fab');
+  fab.onclick = () => { panel.hidden = !panel.hidden; fab.textContent = panel.hidden ? '✨' : '✕'; fab.setAttribute('aria-expanded', !panel.hidden); draw(); if (!panel.hidden) document.getElementById('ai-q').focus(); };
+  setInterval(() => {
+    const test = document.getElementById('pt-wrap');
+    document.getElementById('ai-float').hidden = !document.getElementById('app-view').classList.contains('active') || (test && !test.hidden);
+  }, 300);
   const history_ = [];
   const say = text => { const p = document.createElement('p'); p.dir = 'auto'; p.textContent = text; document.getElementById('ai-log').append(p); p.scrollIntoView({ block: 'nearest' }); return p; };
   document.getElementById('ai-form').onsubmit = async e => {
