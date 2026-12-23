@@ -602,7 +602,7 @@
 
       <!-- Mock Exam -->
       <div id="tab-mock" class="app-tab" style="display:none;">
-<div class="card"><h3>محاكي STEP</h3><p class="muted">6 أقسام بالترتيب: استماع ثم قراءة ثم قواعد. </p><div id="sx-info" hidden><ul style="padding-inline-start:1.2rem;margin:0 0 1rem"><li>6 أقسام بالترتيب: قسمين استماع، ثم قسمين قراءة، ثم قسمين قواعد.</li><li>المدة 90 دقيقة.</li><li>المقطع الصوتي يشتغل مرة وحدة.</li><li>إذا سلّمت القسم ما تقدر ترجع له.</li><li>بعد ما تخلص تطلع درجتك ودرجة كل مهارة.</li></ul></div><button type="button" class="btn btn-primary" id="sx-start">ابدأ المحاكي</button></div>
+<div class="card"><h3>محاكي STEP</h3><p class="muted">6 أقسام بالترتيب: استماع ثم قراءة ثم قواعد. </p><div id="sx-info" hidden><ul style="padding-inline-start:1.2rem;margin:0 0 1rem"><li>6 أقسام بالترتيب: قسمين استماع، ثم قسمين قراءة، ثم قسمين قواعد.</li><li>المدة 120 دقيقة: الاستماع 20، القراءة 60، القواعد 40.</li><li>المقطع الصوتي يشتغل مرة وحدة.</li><li>إذا سلّمت القسم ما تقدر ترجع له.</li><li>بعد ما تخلص تطلع درجتك ودرجة كل مهارة.</li></ul></div><button type="button" class="btn btn-primary" id="sx-start">ابدأ المحاكي</button></div>
 <div class="card" style="margin-top:1rem"><h3>سجل محاولاتي</h3><div id="sx-log"></div><div id="sx-view"></div></div>
 <style>
 #sx{position:fixed;inset:0;z-index:2000;background:#eef2f6;color:#0f172a;display:flex;flex-direction:column;height:100dvh;direction:ltr;text-align:left}#sx[hidden]{display:none}
@@ -665,17 +665,36 @@ return [...all.slice(0, n).map(x => ({...x, s: k * 2 + 1})), ...all.slice(n, n +
 }
 async function open() {
 await fetchBank();
-    st = load() || {sec:0,i:0,ans:{},played:{},end:Date.now() + 90 * 60000};
+    st = load() || {sec:0,i:0,ans:{},played:{},end:Date.now() + LIMIT[0] * 60000};
 if (!st.bank) st.bank = build();
 bank = st.bank;
+if (!st.timed) { st.timed = 1; st.end = Date.now() + LIMIT[Math.floor(st.sec / 2)] * 60000; }
 save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overflow = 'hidden';
     document.documentElement.requestFullscreen?.().catch(() => {});
     clearInterval(timer); timer = setInterval(tick, 1000); render();
   }
+  const LIMIT = [20, 60, 40];
+  function nextSection(sec) {
+    speechSynthesis.cancel(); audio?.pause();
+    if (sec > 5) return finish();
+    if (Math.floor(sec / 2) !== Math.floor(st.sec / 2)) st.end = Date.now() + LIMIT[Math.floor(sec / 2)] * 60000;
+    st.sec = sec; st.i = 0; save(); render();
+  }
+  function exitAsk() {
+    sx.insertAdjacentHTML('beforeend', '<div class="sx-ask" dir="rtl"><div><h3>متأكد من الخروج؟</h3><p>محاولتك هذي ما راح تنحفظ.</p><button type="button" id="sx-yes">ايه، اطلع</button><button type="button" id="sx-no">أكمل الاختبار</button></div></div>');
+    sx.querySelector('#sx-no').onclick = () => sx.querySelector('.sx-ask').remove();
+    sx.querySelector('#sx-yes').onclick = () => {
+      clearInterval(timer); speechSynthesis.cancel(); audio?.pause();
+      try { localStorage.removeItem(key()); } catch (e) {}
+      sx.hidden = true; document.body.style.overflow = '';
+      if (document.fullscreenElement) document.exitFullscreen();
+      switchAppTab('dashboard');
+    };
+  }
   function tick() {
     const left = Math.max(0, Math.floor((st.end - Date.now()) / 1000)), el = sx.querySelector('#sx-t');
     if (el) el.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-    if (!left) finish();
+    if (!left) nextSection((Math.floor(st.sec / 2) + 1) * 2);
   }
   function pages() {
     // الأسئلة المشتركة في نفس المقطع أو النص تظهر في صفحة واحدة
@@ -692,6 +711,8 @@ save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overf
     <main style="font-size:${size}px">${listening || q.t ? `<div>${listening ? `<div class="sx-player"><button id="sx-play" ${used ? 'disabled' : ''} aria-label="Play once">▶</button><span id="sx-pos">${used ? 'Played' : '0:00'}</span><progress id="sx-bar" max="1" value="${used ? 1 : 0}"></progress><span>🔊</span></div>` : esc(q.t)}</div>` : ''}
     <div>${items.map(({q, n}) => `<section><small dir="rtl">سؤال ${n + 1}</small><p>${esc(q.q)}</p>${q.o.map((o, i) => `<label><input type="radio" name="q${n}" data-n="${n}" value="${i}" ${st.ans[st.sec + '-' + n] === i ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</section>`).join('')}</div></main>
     <footer><div>${st.i ? '<button id="sx-prev">‹ Previous</button>' : ''}<button id="sx-next">${last ? 'Submit section' : 'Next ›'}</button></div><button id="sx-help">Equations | ?</button></footer>`;
+    sx.querySelector('footer').insertAdjacentHTML('afterbegin', '<button type="button" id="sx-quit" dir="rtl">✕ خروج</button>');
+    sx.querySelector('#sx-quit').onclick = exitAsk;
     const $ = id => sx.querySelector('#' + id);
     const go = d => { speechSynthesis.cancel(); audio?.pause(); st.i += d; save(); render(); };
     sx.querySelectorAll('[data-n]').forEach(r => r.onchange = () => { st.ans[st.sec + '-' + r.dataset.n] = +r.value; save(); });
@@ -703,8 +724,7 @@ save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overf
     next.onclick = () => {
       if (!last) return go(1);
       speechSynthesis.cancel(); audio?.pause();
-      if (st.sec === 5) return finish();
-      st.sec++; st.i = 0; save(); render();
+      return nextSection(st.sec + 1);
     };
     if ($('sx-play')) $('sx-play').onclick = () => {
       st.played[clip] = 1; save(); $('sx-play').disabled = true;
@@ -1797,20 +1817,22 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
     document.getElementById('ai-float').hidden = !document.getElementById('app-view').classList.contains('active') || (test && !test.hidden);
   }, 300);
   const history_ = [];
-  const say = text => { const p = document.createElement('p'); p.dir = 'auto'; p.textContent = text; document.getElementById('ai-log').append(p); p.scrollIntoView({ block: 'nearest' }); return p; };
+  const say = text => { const p = document.createElement('p'), me = text.startsWith('أنت: '); p.dir = 'auto'; p.className = me ? 'me' : 'bot'; p.textContent = me ? text.slice(5) : text; document.getElementById('ai-log').append(p); p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return p; };
+  const dots = p => { p.innerHTML = '<i></i><i></i><i></i>'; p.classList.add('typing'); };
+  const type = (p, text) => { p.classList.remove('typing'); p.textContent = ''; const c = Array.from(text), step = Math.max(1, Math.ceil(c.length / 120)); let i = 0; const t = setInterval(() => { i += step; p.textContent = c.slice(0, i).join(''); p.parentElement.scrollTop = p.parentElement.scrollHeight; if (i >= c.length) clearInterval(t); }, 20); };
   document.getElementById('ai-form').onsubmit = async e => {
     e.preventDefault();
     const input = document.getElementById('ai-q'), btn = e.target.querySelector('button'), q = input.value.trim();
     if (!q || btn.disabled) return;
     btn.disabled = true; input.value = ''; say('أنت: ' + q);
-    const out = say('مِدادك يكتب…');
+    const out = say('…'); dots(out);
     try {
       const messages = [...history_.slice(-6), { role: 'user', content: q }];
       const { data, error } = await sb.functions.invoke('tutor', { body: { messages } });
       if (error || !data?.answer) throw error;
-      out.textContent = data.answer;
+      type(out, data.answer);
       history_.push({ role: 'user', content: q }, { role: 'assistant', content: data.answer });
-    } catch (err) { out.textContent = 'ما قدرت أرد عليك الحين، جرّب بعد شوي.'; input.value = q; }
+    } catch (err) { out.classList.remove('typing'); out.textContent = 'ما قدرت أرد عليك الحين، جرّب بعد شوي.'; input.value = q; }
     btn.disabled = false;
   };
 })();
@@ -1870,5 +1892,18 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   document.getElementById('app-nav').lastElementChild.onclick = () => { switchAppTab('mistakes'); home(); };
 })();
 </script>
+<style>
+#sx #sx-quit{margin-inline-end:auto;background:#d32f2f;color:#fff;border-radius:8px;padding:6px 14px}
+.sx-ask{position:absolute;inset:0;z-index:5;background:#0009;display:grid;place-items:center;animation:rp-up .25s both}.sx-ask>div{background:var(--bg-card);color:var(--text-main);border-radius:16px;padding:22px;text-align:center;margin:16px}
+#sx .sx-ask button{margin:10px 6px 0;padding:10px 18px;border-radius:10px;border:1px solid var(--border-soft)}#sx .sx-ask #sx-yes{background:#d32f2f;color:#fff}
+#ai-panel.card{color:#fff;border:1px solid #fff3;border-radius:22px;background:linear-gradient(135deg,#140a2e,#2b1260,#0b3a5c,#140a2e);background-size:300% 300%;box-shadow:0 18px 50px #0008,0 0 30px #7c2fb066;transform-origin:bottom left;animation:ai-open .45s cubic-bezier(.2,1.4,.4,1) both,ai-flow 10s ease infinite}
+#ai-panel h3,#ai-panel .muted{color:#fff}
+#ai-log p{width:fit-content;max-width:85%;padding:9px 13px;border-radius:16px;animation:rp-up .35s both}#ai-log p.me{margin-inline-start:auto;background:linear-gradient(135deg,#3b4fc4,#7c2fb0)}#ai-log p.bot{background:#ffffff1f;margin-inline-end:auto}
+#ai-log p.typing i{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:#7fe3ff;animation:ai-dot 1s infinite}#ai-log p.typing i:nth-child(2){animation-delay:.15s}#ai-log p.typing i:nth-child(3){animation-delay:.3s}
+#ai-form #ai-q{background:#ffffff14;color:#fff;border:1px solid #fff4;border-radius:14px;transition:box-shadow .3s,border-color .3s}#ai-form #ai-q::placeholder{color:#fffa}#ai-form #ai-q:focus{outline:0;border-color:#7fe3ff;box-shadow:0 0 0 3px #7fe3ff44,0 0 18px #7fe3ff66}
+#ai-fab{animation:ai-pulse 2.5s infinite;transition:transform .2s}#ai-fab:active{transform:scale(.88)}
+@keyframes ai-open{from{opacity:0;transform:scale(.6) translateY(30px)}}@keyframes ai-flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}@keyframes ai-dot{40%{transform:translateY(-6px)}}@keyframes ai-pulse{0%{box-shadow:0 0 0 0 #7c2fb099}70%{box-shadow:0 0 0 14px #7c2fb000}100%{box-shadow:0 0 0 0 #7c2fb000}}
+@media (prefers-reduced-motion:reduce){#ai-panel.card,#ai-log p,#ai-fab,#ai-log p.typing i{animation:none}}
+</style>
 </body>
 </html>
