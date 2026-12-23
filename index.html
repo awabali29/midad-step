@@ -456,7 +456,7 @@
             <span class="price-now">99 ر.س</span>
             <span class="price-old">159 ر.س</span>
           </div>
-          <p class="muted" style="margin:0 0 1rem;">مناسب للتحضير الكامل مع متابعة التقدم اليومي. مع المتحدث الصوتي، ومساعد بالذكاء الاصطناعي (قريباً).</p>
+          <p class="muted" style="margin:0 0 1rem;">مناسب للتحضير الكامل مع متابعة التقدم اليومي. مع المتحدث الصوتي، ومساعد بالذكاء الاصطناعي، ونخلة تكبر مع مذاكرتك.</p>
           <button class="btn btn-primary" onclick="subscribePlan('quarter')">اشترك الآن</button>
         </div>
         </div>
@@ -1558,11 +1558,21 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
 (() => {
   const dash = document.getElementById('tab-dashboard');
   dash.insertAdjacentHTML('afterbegin', '<div class="card" id="palm-card"><h3>نخلتك 🌴</h3><svg id="palm" viewBox="0 0 180 200"></svg><p id="palm-text" class="muted"></p></div>');
-  const uid = () => (typeof state !== 'undefined' && (state.user?.id || state.user?.email)) || 'guest';
+  const uid = () => currentUser?.id || 'guest';
   const key = () => 'midad_study_' + uid();
   const secs = () => { try { return Number(localStorage.getItem(key())) || 0; } catch (e) { return 0; } };
   const FULL = 10 * 3600;
+  const LOCK = 'متاح في اشتراك 3 أشهر فقط 🔒';
+  const isQuarter = () => {
+    const x = activeSubscription;
+    if (!x) return false;
+    return x.plan ? x.plan === '3_months' : new Date(x.expires_at) - new Date(x.created_at) > 60 * 864e5;
+  };
   function draw() {
+    const ok = isQuarter(), $ = id => document.getElementById(id);
+    $('palm').style.display = ok ? '' : 'none';
+    if ($('ai-form')) { $('ai-form').style.display = ok ? 'flex' : 'none'; $('ai-log').hidden = !ok; $('ai-lock').textContent = ok ? 'اسأل عن أي سؤال قواعد أو قراءة.' : LOCK; }
+    if (!ok) { $('palm-text').textContent = LOCK; return; }
     const t = secs(), g = Math.sqrt((t % FULL) / FULL), top = 182 - (20 + 105 * g), n = 2 + Math.floor(g * 7), len = 22 + 50 * g;
     let h = '<ellipse cx="90" cy="186" rx="65" ry="9" fill="#c9a15a"/>';
     h += `<path d="M90 184 Q${90 + 8 * g} ${(184 + top) / 2} 90 ${top}" stroke="#8a5a2b" stroke-width="${5 + 9 * g}" fill="none" stroke-linecap="round"/>`;
@@ -1580,7 +1590,7 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   setInterval(() => {
     const test = document.getElementById('pt-wrap');
     const studying = document.getElementById('app-view').classList.contains('active') || (test && !test.hidden);
-    if (studying && !document.hidden && Date.now() - last < 120000) { try { localStorage.setItem(key(), secs() + 1); } catch (e) {} }
+    if (studying && isQuarter() && !document.hidden && Date.now() - last < 120000) { try { localStorage.setItem(key(), secs() + 1); } catch (e) {} }
     if (studying) draw();
   }, 1000);
   draw();
@@ -1588,7 +1598,7 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
   const nav = document.getElementById('app-nav');
   nav.insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="ai">المساعد الذكي</button>');
   nav.lastElementChild.onclick = () => switchAppTab('ai');
-  dash.parentElement.insertAdjacentHTML('beforeend', '<div id="tab-ai" class="app-tab" style="display:none"><div class="card"><h3>المساعد الذكي</h3><p class="muted">اسأل عن أي سؤال قواعد أو قراءة.</p><div id="ai-log" aria-live="polite"></div><form id="ai-form"><input id="ai-q" maxlength="2000" required placeholder="مثلاً: متى أستخدم since و for؟"><button class="btn btn-primary">إرسال</button></form></div></div>');
+  dash.parentElement.insertAdjacentHTML('beforeend', '<div id="tab-ai" class="app-tab" style="display:none"><div class="card"><h3>المساعد الذكي</h3><p class="muted" id="ai-lock"></p><div id="ai-log" aria-live="polite"></div><form id="ai-form"><input id="ai-q" maxlength="2000" required placeholder="مثلاً: متى أستخدم since و for؟"><button class="btn btn-primary">إرسال</button></form></div></div>');
   const history_ = [];
   const say = text => { const p = document.createElement('p'); p.dir = 'auto'; p.textContent = text; document.getElementById('ai-log').append(p); p.scrollIntoView({ block: 'nearest' }); return p; };
   document.getElementById('ai-form').onsubmit = async e => {
