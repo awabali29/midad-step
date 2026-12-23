@@ -1288,7 +1288,7 @@
     #pt-map .cur { outline: 3px solid #12a9c9; }
   </style>
   <button class="btn btn-primary" type="button" id="pt-open" hidden>حدد مستواك</button>
-  <div id="pt-wrap" hidden><form id="pt-box"><h3>اختبار تحديد المستوى</h3><div id="pt-qs"></div>
+  <div id="pt-wrap" hidden><form id="pt-box"><h3>اختبار تحديد المستوى</h3><div id="pt-intro" hidden><p>ثلاثة أقسام: الاستماع (٥ مقاطع، ٢٥ دقيقة)، القراءة (٨ قطع، ٥٠ دقيقة)، القواعد (٤٠ سؤال، ٣٠ دقيقة).</p><p class="muted" style="margin:.6rem 0 1rem">إجاباتك ووقتك بيتحفظوا على هذا الجهاز، وتقدر تطلع وترجع تكمل. في النهاية تعرف درجتك وأضعف قسم عندك.</p><button type="button" class="btn btn-primary" id="pt-start">بدء الاختبار</button></div><div id="pt-qs"></div>
     <div id="pt-nav"><div class="pt-bar"><strong id="pt-count"></strong><strong id="pt-time" dir="ltr"></strong></div>
     <div class="pt-bar"><button type="button" class="btn" id="pt-prev">السابق</button><button type="button" class="btn btn-ghost" id="pt-flag">⚑ للمراجعة</button><button type="button" class="btn btn-primary" id="pt-next">التالي</button></div>
     <div id="pt-map"></div></div><p id="pt-result" aria-live="polite" style="margin-bottom:0.8rem;"></p>
@@ -1356,11 +1356,24 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
         cur = Math.max(0, Math.min(items.length - 1, i)); speechSynthesis.cancel();
         items.forEach((f, n) => { f.hidden = n !== cur; });
         document.querySelectorAll('#pt-qs .pt-group').forEach(g => { g.hidden = !g.contains(items[cur]); });
-        $('pt-count').textContent = `سؤال ${cur + 1} من ${items.length}`; paint();
+        $('pt-count').textContent = `سؤال ${cur + 1} من ${items.length}`; paint(); keep();
       };
       const clock = () => { $('pt-time').textContent = review ? '' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; };
-      const run = () => { clearInterval(timer); if (review) return; timer = setInterval(() => { left--; clock(); if (left <= 0) { clearInterval(timer); force = true; $('pt-box').requestSubmit($('pt-submit')); } }, 1000); };
+      const run = () => { clearInterval(timer); if (review) return; timer = setInterval(() => { left--; clock(); keep(); if (left <= 0) { clearInterval(timer); force = true; $('pt-box').requestSubmit($('pt-submit')); } }, 1000); };
+      const key = () => `midad_pt_${user.id}_${seed}_${step}`;
+      const keep = () => { if (!loaded || review) return; try { localStorage.setItem(key(), JSON.stringify({ a: items.map(f => f.querySelector('input:checked')?.value ?? null), left, cur, flags: [...flags] })); } catch (e) {} };
+      const restore = () => {
+        let d; try { d = JSON.parse(localStorage.getItem(key())); } catch (e) {}
+        if (!d) return;
+        d.a.forEach((v, i) => { const x = v !== null && items[i]?.querySelector(`input[value="${v}"]`); if (x) x.checked = true; });
+        left = d.left; flags = new Set(d.flags); go(d.cur);
+      };
+      const intro = on => {
+        $('pt-intro').hidden = !on;
+        ['pt-qs', 'pt-nav', 'pt-result', 'pt-submit'].forEach(id => { $(id).hidden = on; });
+      };
       const render = () => {
+        loaded = false;
         const s = sections[step], r = rng(seed + step * 101);
         picked = mix(s.pool, r).slice(0, s.take).map(([text, qs]) => [text, mix(qs, r).slice(0, step === 2 ? 40 : qs.length)]);
         let n = 0;
@@ -1378,7 +1391,7 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
         $('pt-submit').textContent = step < 2 ? (review ? 'القسم التالي' : 'إنهاء القسم') : (review ? 'عرض الدرجة' : 'إنهاء الاختبار');
         items = [...$('pt-qs').querySelectorAll('fieldset')]; flags = new Set(); warned = force = false;
         $('pt-map').innerHTML = items.map((_, i) => `<button type="button" data-i="${i}">${i + 1}</button>`).join('');
-        left = MIN[step] * 60; go(0); clock(); run(); loaded = true;
+        left = MIN[step] * 60; go(0); if (!review) restore(); clock(); run(); loaded = true; keep();
       };
       const summary = () => {
         clearInterval(timer); loaded = false;
@@ -1389,22 +1402,26 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
       };
       const save = () => sb.auth.updateUser({ data: { placement: { seed, done } } });
       const fresh = () => { seed = 1 + Math.floor(Math.random() * 1e9); done = []; step = 0; review = false; save(); render(); };
-      const close = () => { clearInterval(timer); speechSynthesis.cancel(); document.body.style.overflow = ''; $('pt-wrap').hidden = true; };
+      const close = () => { keep(); clearInterval(timer); speechSynthesis.cancel(); document.body.style.overflow = ''; $('pt-wrap').hidden = true; };
       $('pt-open').onclick = () => {
         $('pt-wrap').hidden = false; document.body.style.overflow = 'hidden'; history.pushState({ v: 'test' }, '');
-        if (loaded) return run();
         const p = user.user_metadata?.placement;
-        if (!p?.seed) return fresh();
-        seed = p.seed; done = p.done || []; review = false;
-        if (done.length === 3) return summary();
+        if (!loaded) { seed = p?.seed || 0; done = p?.done || []; review = false; }
+        if (done.length === 3) { intro(false); return summary(); }
+        intro(true); $('pt-start').textContent = seed ? 'أكمل من حيث وقفت' : 'بدء الاختبار';
+      };
+      $('pt-start').onclick = () => {
+        intro(false);
+        if (loaded) return run();
+        if (!seed) return fresh();
         step = done.length; render();
       };
       $('pt-close').onclick = close;
       $('pt-map').onclick = e => { if (e.target.dataset.i) go(Number(e.target.dataset.i)); };
       $('pt-prev').onclick = () => go(cur - 1);
       $('pt-next').onclick = () => go(cur + 1);
-      $('pt-flag').onclick = () => { flags.has(cur) ? flags.delete(cur) : flags.add(cur); paint(); };
-      $('pt-qs').onchange = paint;
+      $('pt-flag').onclick = () => { flags.has(cur) ? flags.delete(cur) : flags.add(cur); paint(); keep(); };
+      $('pt-qs').onchange = () => { paint(); keep(); };
       $('pt-qs').onclick = e => {
         const d = e.target.dataset;
         if (d.play !== undefined) speak(picked[d.play][0]);
@@ -1532,5 +1549,64 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
       };
     })();
   </script>
+<style>
+  #palm-card { text-align: center; margin-bottom: 1rem; } #palm { width: 180px; height: 200px; }
+  #ai-log { max-height: 50vh; overflow-y: auto; } #ai-log p { white-space: pre-wrap; margin: .5rem 0; }
+  #ai-form { display: flex; gap: 8px; } #ai-q { flex: 1; min-width: 0; padding: .7rem; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--bg-card); color: var(--text-main); }
+</style>
+<script>
+(() => {
+  const dash = document.getElementById('tab-dashboard');
+  dash.insertAdjacentHTML('afterbegin', '<div class="card" id="palm-card"><h3>نخلتك 🌴</h3><svg id="palm" viewBox="0 0 180 200"></svg><p id="palm-text" class="muted"></p></div>');
+  const uid = () => (typeof state !== 'undefined' && (state.user?.id || state.user?.email)) || 'guest';
+  const key = () => 'midad_study_' + uid();
+  const secs = () => { try { return Number(localStorage.getItem(key())) || 0; } catch (e) { return 0; } };
+  const FULL = 10 * 3600;
+  function draw() {
+    const t = secs(), g = Math.sqrt((t % FULL) / FULL), top = 182 - (20 + 105 * g), n = 2 + Math.floor(g * 7), len = 22 + 50 * g;
+    let h = '<ellipse cx="90" cy="186" rx="65" ry="9" fill="#c9a15a"/>';
+    h += `<path d="M90 184 Q${90 + 8 * g} ${(184 + top) / 2} 90 ${top}" stroke="#8a5a2b" stroke-width="${5 + 9 * g}" fill="none" stroke-linecap="round"/>`;
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1) - .5) * 2 * len, y = top - len * .7 + Math.abs(x) * .8;
+      h += `<path d="M90 ${top} Q${90 + x * .5} ${y - len * .5} ${90 + x} ${y + len * .25} Q${90 + x * .5} ${y} 90 ${top}" fill="${i % 2 ? '#2f9e57' : '#23834a'}"/>`;
+    }
+    if (g > .75) h += [-9, 0, 9].map(x => `<circle cx="${90 + x}" cy="${top + 9}" r="5" fill="#d98a1f"/>`).join('');
+    document.getElementById('palm').innerHTML = h;
+    const trees = Math.floor(t / FULL);
+    document.getElementById('palm-text').textContent = `ذاكرت ${Math.floor(t / 3600)} ساعة و${Math.floor(t % 3600 / 60)} دقيقة` + (trees ? ` · نخيل مكتمل: ${trees}` : '');
+  }
+  let last = Date.now();
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { last = Date.now(); }, true));
+  setInterval(() => {
+    const test = document.getElementById('pt-wrap');
+    const studying = document.getElementById('app-view').classList.contains('active') || (test && !test.hidden);
+    if (studying && !document.hidden && Date.now() - last < 120000) { try { localStorage.setItem(key(), secs() + 1); } catch (e) {} }
+    if (studying) draw();
+  }, 1000);
+  draw();
+
+  const nav = document.getElementById('app-nav');
+  nav.insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="ai">المساعد الذكي</button>');
+  nav.lastElementChild.onclick = () => switchAppTab('ai');
+  dash.parentElement.insertAdjacentHTML('beforeend', '<div id="tab-ai" class="app-tab" style="display:none"><div class="card"><h3>المساعد الذكي</h3><p class="muted">اسأل عن أي سؤال قواعد أو قراءة.</p><div id="ai-log" aria-live="polite"></div><form id="ai-form"><input id="ai-q" maxlength="2000" required placeholder="مثلاً: متى أستخدم since و for؟"><button class="btn btn-primary">إرسال</button></form></div></div>');
+  const history_ = [];
+  const say = text => { const p = document.createElement('p'); p.dir = 'auto'; p.textContent = text; document.getElementById('ai-log').append(p); p.scrollIntoView({ block: 'nearest' }); return p; };
+  document.getElementById('ai-form').onsubmit = async e => {
+    e.preventDefault();
+    const input = document.getElementById('ai-q'), btn = e.target.querySelector('button'), q = input.value.trim();
+    if (!q || btn.disabled) return;
+    btn.disabled = true; input.value = ''; say('أنت: ' + q);
+    const out = say('المساعد يكتب…');
+    try {
+      const messages = [...history_.slice(-6), { role: 'user', content: q }];
+      const { data, error } = await sb.functions.invoke('tutor', { body: { messages } });
+      if (error || !data?.answer) throw error;
+      out.textContent = data.answer;
+      history_.push({ role: 'user', content: q }, { role: 'assistant', content: data.answer });
+    } catch (err) { out.textContent = 'تعذر الوصول للمساعد. تأكد من تسجيل الدخول وحاول مرة أخرى.'; input.value = q; }
+    btn.disabled = false;
+  };
+})();
+</script>
 </body>
 </html>
