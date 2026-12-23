@@ -422,7 +422,7 @@
         <div class="card">
           <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9"/></svg></span>
           <h3>عدّاد الاختبار</h3>
-          <p class="muted">يوريك كم يوم باقي على اختبارك ومهمة اليوم.</p>
+          <p class="muted">يوريك كم يوم باقي على اختبارك ومهام اليوم.</p>
           <span class="pill">قريباً</span>
         </div>
         <div class="card">
@@ -520,13 +520,13 @@
             <div class="kpi-num" id="kpi-days">--</div>
           </div>
           <div class="card">
-            <div class="muted">آخر درجة محاكي</div>
-            <div class="kpi-num" id="kpi-mock">--</div>
+            <div class="muted">أيام المذاكرة المتتالية 🔥</div>
+            <div class="kpi-num" id="kpi-streak">--</div>
           </div>
         </div>
 
         <div class="card">
-          <h3>مهمة اليوم</h3>
+          <h3>مهام اليوم</h3>
           <p class="muted" id="today-task">ولّد جدولك من تبويب «الجدول» للبدء.</p>
         </div>
       </div>
@@ -848,7 +848,7 @@
       }
 
       const inApp = Boolean(currentUser && activeSubscription);
-      publicNav.style.display = inApp ? 'none' : 'flex';
+      publicNav.style.display = 'none';
       appNav.style.display = inApp ? 'flex' : 'none';
     }
 
@@ -897,7 +897,7 @@
         renderSchedule();
         renderBankQuestion();
         renderMockQuestions();
-        showView('landing-view');
+        showView('app-view');
       } else {
         document.getElementById('paywall-email').textContent = currentUser.user_metadata?.full_name || '';
         showView('landing-view');
@@ -911,15 +911,23 @@
     }
 
     function updateDashboard() {
-      document.getElementById('welcome-title').textContent = `مرحباً بك، ${currentUser?.email || 'مشترك مداد'}`;
+      document.getElementById('welcome-title').textContent = `مرحباً ${currentUser?.user_metadata?.full_name || 'بك'}`;
       const exp = activeSubscription?.expires_at ? ` — ينتهي: ${new Date(activeSubscription.expires_at).toLocaleDateString('ar-SA')}` : '';
       document.getElementById('sub-meta').textContent = `حالة الاشتراك: نشط${exp}`;
       document.getElementById('kpi-answered').textContent = state.answeredIds.length;
-      document.getElementById('kpi-mock').textContent = state.lastMock ? `${state.lastMock}%` : '--';
+      const key = `midad_streak_${currentUser.id}`, today = new Date().toDateString(), yesterday = new Date(Date.now() - 864e5).toDateString();
+      let streak = {};
+      try { streak = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+      if (streak.last !== today) streak = { last: today, n: streak.last === yesterday ? streak.n + 1 : 1 };
+      try { localStorage.setItem(key, JSON.stringify(streak)); } catch (e) {}
+      document.getElementById('kpi-streak').textContent = streak.n;
+
+
 
       if (state.examDate) {
         const diff = Math.ceil((new Date(state.examDate) - new Date()) / (1000 * 60 * 60 * 24));
         document.getElementById('kpi-days').textContent = diff >= 0 ? diff : 0;
+        document.getElementById('kpi-days').style.setProperty('--pct', `${Math.max(0, Math.min(100, diff / 90 * 100))}%`);
       }
 
       const doneCount = state.schedule.filter(t => t.done).length;
@@ -927,9 +935,9 @@
       document.getElementById('progress-label').textContent = `${pct}%`;
       document.getElementById('progress-bar').style.width = `${pct}%`;
 
-      const nextTask = state.schedule.find(t => !t.done);
-      document.getElementById('today-task').textContent = nextTask
-        ? nextTask.title
+      const pending = state.schedule.filter(t => !t.done).slice(0, 3);
+      document.getElementById('today-task').textContent = pending.length
+        ? pending.map(t => `• ${t.title}`).join('\n')
         : (state.schedule.length ? 'أنهيت جميع مهام الجدول!' : 'ولّد جدولك من تبويب «الجدول» للبدء.');
     }
 
@@ -1221,7 +1229,7 @@
         const m = user.user_metadata || {};
         btn.innerHTML = avatar(m.gender);
         setTimeout(() => { $('paywall-email').textContent = m.full_name || ''; }, 600);
-        if (m.full_name && greeted !== user.id) { greeted = user.id; const t = $('hello'); t.textContent = `أهلاً ${m.full_name}!`; t.hidden = false; setTimeout(() => { t.hidden = true; }, 4000); }
+        if (m.full_name && greeted !== user.id) { greeted = user.id; const t = $('hello'); t.textContent = `مرحباً ${m.full_name}!`; t.hidden = false; setTimeout(() => { t.hidden = true; }, 4000); }
         $('acc-name').textContent = m.full_name || 'حسابي';
         $('acc-info').textContent = [user.email, m.gender && 'الجنس: ' + m.gender, m.phone && 'الجوال: ' + m.phone].filter(Boolean).join('\n');
         if (isNew && !m.full_name && !skipped) openForm();
@@ -1406,5 +1414,16 @@
       });
     })();
   </script>
+  <style>
+    #pt-wrap, #profile-wrap, #account-menu, #hello, .modal-backdrop { transition: opacity 0.25s ease, transform 0.25s ease, display 0.25s allow-discrete; }
+    #pt-wrap[hidden], #profile-wrap[hidden], #account-menu[hidden], #hello[hidden], .modal-backdrop:not(.open) { opacity: 0; }
+    #account-menu[hidden] { transform: translateY(-8px); }
+    #pt-wrap[hidden] { transform: translateY(24px); }
+    @starting-style { #pt-wrap, #profile-wrap, #account-menu { opacity: 0; } }
+  </style>
+  <style>
+    #kpi-days { width: 130px; height: 130px; margin: 0.6rem auto 0; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, var(--bg-card) 80%, transparent 81%), conic-gradient(#12a9c9, #7c2fb0 var(--pct, 0%), var(--border-soft) 0); }
+    #today-task { white-space: pre-line; line-height: 2; }
+  </style>
 </body>
 </html>
