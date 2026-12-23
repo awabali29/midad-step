@@ -336,8 +336,10 @@
     try { document.documentElement.dataset.theme = localStorage.getItem('midad_theme') || 'dark'; } catch (e) {}
     function toggleTheme() {
       const root = document.documentElement;
-      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-      try { localStorage.setItem('midad_theme', root.dataset.theme); } catch (e) {}
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      const apply = () => { root.dataset.theme = next; };
+      if (document.startViewTransition) document.startViewTransition(apply); else apply();
+      try { localStorage.setItem('midad_theme', next); } catch (e) {}
     }
   </script>
 </head>
@@ -1467,5 +1469,14 @@ G.push('He ___ TV when I called.|was watching|watches|is watching|has watch','Wa
       if (currentUser) updateDashboard();
     });
   </script>
+  <style>
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.6s; animation-timing-function: ease; }
+    :root[data-theme="light"] { --bg-dark: #f4f2f8; --bg-card: #fcfbfe; --bg-card-2: #eeebf5; --text-main: #251d42; --text-muted: #534d70; --border-soft: rgba(86, 62, 140, 0.16); }
+    [data-theme="light"] body { background: radial-gradient(80% 45% at 90% 8%, rgba(124,47,176,0.08), transparent), radial-gradient(80% 45% at 10% 30%, rgba(18,169,201,0.08), transparent), #f4f2f8; }
+    [data-theme="light"] header { background: rgba(244, 242, 248, 0.88); }
+    #landing-view .hero { background: none !important; border: none; box-shadow: none; border-radius: 0; }
+    #landing-view .hero h1 { background: none; color: var(--text-main); -webkit-text-fill-color: currentColor; font-weight: 800; }
+    #hero-hello { color: var(--text-muted); }
+  </style>
 </body>
 </html>
