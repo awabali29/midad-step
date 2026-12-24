@@ -1047,18 +1047,20 @@ const res = await sb.auth.signInWithPassword({ email, password });
 
     async function checkSubscription(email) {
       if (!sb || !email) return null;
-      const { data, error } = await sb
-        .from('subscriptions')
-        .select('*')
-        .eq('email', email)
-        .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .limit(1);
-
-      if (error || !data || !data.length) return null;
-      const sub = data[0];
-      if (sub.expires_at && new Date(sub.expires_at) < new Date()) return null;
-      return sub;
+      const key = 'midad_sub_' + email;
+      const valid = x => x && !(x.expires_at && new Date(x.expires_at) < new Date()) ? x : null;
+      for (let n = 0; n < 3; n++) {
+        try {
+          const { data, error } = await sb.from('subscriptions').select('*').eq('email', email).eq('status', 'active').order('created_at', { ascending: false }).limit(1);
+          if (!error) {
+            const found = valid(data?.[0]);
+            try { found ? localStorage.setItem(key, JSON.stringify(found)) : localStorage.removeItem(key); } catch (e) {}
+            return found;
+          }
+        } catch (e) {}
+        await new Promise(r => setTimeout(r, 700));
+      }
+      try { return valid(JSON.parse(localStorage.getItem(key))); } catch (e) { return null; }
     }
 
     async function loadQuestions() {
@@ -1136,11 +1138,9 @@ const res = await sb.auth.signInWithPassword({ email, password });
       renderHeaderControls();
 
       if (activeSubscription) {
-        await loadQuestions();
-        updateDashboard();
-        renderSchedule();
-        renderBankQuestion();
-        renderMockQuestions();
+        for (const step of [loadQuestions, updateDashboard, renderSchedule, renderBankQuestion, renderMockQuestions]) {
+          try { await step(); } catch (e) { console.error(e); }
+        }
         showView('app-view');
       } else {
         document.getElementById('paywall-email').textContent = currentUser.user_metadata?.full_name || '';
@@ -2130,7 +2130,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
       while (n && (m = n.data.match(re))) {
         const hit = n.splitText(m.index), rest = hit.splitText(m[0].length), head = !!n.parentElement.closest('#sub-tools h3') && (m[1] === '🔥' || m[1] === '⏳');
         if (head || !I[m[1]] || n.parentElement.closest('option,svg')) hit.remove();
-        else { const e = document.createElement('span'); e.innerHTML = '<svg class="ic" viewBox="0 0 24 24">' + (m[1] === '🌴' ? '<path style="stroke:#8a5a2b;stroke-width:3" d="M12 21c0-5 0-8 1-11"/>' : '') + '<path d="' + I[m[1]] + '"/></svg>'; if (C[m[1]]) e.style.color = C[m[1]]; hit.replaceWith(e); }
+        else { const e = document.createElement('span'); e.innerHTML = m[1] === '🌴' ? '<svg class="ic" viewBox="0 0 24 24"><path style="fill:#8a5a2b;stroke:none" d="M10.2 22.5c.2-5 .6-9 1-12.5h2c-.2 4 0 8 .6 12.5z"/><path style="fill:#22a35a;stroke:none" d="M12 10C9 5 4 6 2 11c4-3 7-2 10-1zM12 10c3-5 8-4 10 1-4-3-7-2-10-1zM12 10C8 8 7 4 8 1c3 2 4 5 4 9zM12 10c0-4 3-7 8-8-2 4-4 7-8 8z"/></svg>' : '<svg class="ic" viewBox="0 0 24 24">' + (m[1] === '🌴' ? '<path style="stroke:#8a5a2b;stroke-width:3" d="M12 21c0-5 0-8 1-11"/>' : '') + '<path d="' + I[m[1]] + '"/></svg>'; if (C[m[1]]) e.style.color = C[m[1]]; hit.replaceWith(e); }
         n = rest;
       }
     });
@@ -2180,10 +2180,10 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
     if ($('pen') || !img || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
     const r = img.getBoundingClientRect(), pen = document.createElement('div');
     pen.id = 'pen'; pen.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    pen.innerHTML = '<svg class="quill" viewBox="0 0 200 220"><mask id="qm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="220"><rect width="200" height="220" fill="#fff"/><path d="M85.5 225V150Q86 80 116 18" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><path d="M60 62l34 18M62 104l27 14M140 76l-33 22M138 118l-35 20" stroke="#000" stroke-width="4" stroke-linecap="round"/></mask><path mask="url(#qm)" d="M75.5 220V160C58 118 68 50 120 3C143 48 140 112 124.5 160V220Z"/></svg>';
+    pen.innerHTML = '<svg class="quill" viewBox="0 0 200 220"><mask id="qm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="220"><rect width="200" height="220" fill="#fff"/><path d="M58 168C54 128 132 132 141 82" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round"/></mask><g mask="url(#qm)"><path d="M75.5 220V46H82V220ZM89.5 220V46H123.5V220Z"/><path d="M75.5 37V30C75.5 2 123.5 2 123.5 30V37Z"/></g><path d="M58 172C50 126 128 134 141 82C152 134 76 134 58 172Z"/></svg>';
     pen.appendChild(img.cloneNode()).style.cssText = 'width:100%;height:100%;object-fit:contain';
     document.body.appendChild(pen); badge.style.visibility = 'hidden';
-    const t = { duration: 450, easing: 'ease-in-out' };
+    const t = { duration: 900, easing: 'ease-in-out' };
     go();
     pen.firstChild.animate([{ transform: 'translateX(-50%) scaleY(0)' }, { transform: 'translateX(-50%) scaleY(1)', offset: .45 }, { transform: 'translateX(-50%) scaleY(1)', offset: .65 }, { transform: 'translateX(-50%) scaleY(0)' }], t);
     pen.animate([{ transform: 'none' }, { transform: `translateY(${r.height}px)`, offset: .45 }, { transform: `translateY(${r.height}px)`, offset: .65 }, { transform: 'none' }], t).onfinish = () => { pen.remove(); badge.style.visibility = ''; };
@@ -2194,7 +2194,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   #pen .barrel { fill: #fff; } #pen .cap { stroke: #2a1656; stroke-width: 2; }
   [data-theme="light"] #pen .barrel { fill: #3b2a86; } [data-theme="light"] #pen .cap { stroke: #fff; }
   #palm-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
-  #palm-msg { max-width: 140px; padding: 0.6rem 0.8rem; border-radius: 14px; border: 1px solid var(--border-soft); background: var(--bg-card-2); font-size: 0.85rem; line-height: 1.7; transition: opacity 0.6s; }
+  #palm-msg { flex: 0 1 140px; min-width: 105px; max-width: 140px; padding: 0.6rem 0.8rem; border-radius: 14px; border: 1px solid var(--border-soft); background: var(--bg-card-2); font-size: 0.85rem; line-height: 1.7; transition: opacity 0.6s; }
 </style>
 <script>
 (() => {
@@ -2213,10 +2213,10 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   const row = document.createElement('div'), msg = document.createElement('div');
   row.id = 'palm-row'; msg.id = 'palm-msg';
   palm.before(row); row.append(palm, msg);
-  const M = ['كل دقيقة تذاكرها تكبر نخلتك', 'خطوة صغيرة اليوم، درجة أعلى بكرة', 'استمر، أنت ماشي صح', 'ركّز على قسم واحد وبتلاحظ الفرق', 'تعبك اليوم تحصده يوم الاختبار'];
+  const M = ['كل دقيقة تذاكرها تكبر نخلتك', 'خطوة صغيرة اليوم، درجة أعلى بكرة', 'استمر، أنت ماشي صح', 'ركّز على قسم واحد وبتلاحظ الفرق', 'تعبك اليوم تحصده يوم الاختبار', 'شوية شوية تصل', 'خذ نفس، وكمّل على مهلك', 'مراجعة الأخطاء نص الطريق'];
   let i = Math.floor(Math.random() * M.length);
   msg.textContent = M[i];
-  setInterval(() => { msg.style.opacity = 0; setTimeout(() => { msg.textContent = M[++i % M.length]; msg.style.opacity = 1; }, 600); }, 90000);
+  setInterval(() => { msg.style.opacity = 0; setTimeout(() => { msg.textContent = M[++i % M.length]; msg.style.opacity = 1; }, 600); }, 120000);
 })();
 </script>
 <style>
@@ -2458,6 +2458,7 @@ bar.innerHTML='<b>مِدادك</b><span></span><div></div>';document.body.append
 const txt=bar.querySelector('span'),acts=bar.querySelector('div');let timer,last=0,good=0,bad=0;
 const hide=()=>{clearTimeout(timer);bar.classList.remove('on')};
 function show(msg,buttons=[]){
+ if(!window.midadHasAI?.())return;
  try{if(localStorage.getItem('midad_quiet'))return}catch(e){}
  const sx=document.getElementById('sx');if(sx&&!sx.hidden)return;
  hide();const fab=document.getElementById('ai-fab'),r=fab&&fab.getBoundingClientRect();
@@ -2946,5 +2947,13 @@ if(app.classList.contains('active'))top();
   addEventListener('visibilitychange', () => { if (document.hidden) window.hush(); });
   addEventListener('popstate', window.hush); addEventListener('pagehide', window.hush);
 })();</script>
+<style>body:not(.has-ai) #ai-float, body:not(.has-ai) .ask-midad { display: none !important; }</style>
+<script>
+(() => {
+  window.midadHasAI = () => { const x = activeSubscription; return !!(currentUser && x && (x.plan ? x.plan === '3_months' : new Date(x.expires_at) - new Date(x.created_at) > 60 * 864e5)); };
+  const set = () => { const ok = window.midadHasAI(); document.body.classList.toggle('has-ai', ok); if (!ok) window.midadHide?.(); };
+  set(); setInterval(set, 300);
+})();
+</script>
 </body>
 </html>
