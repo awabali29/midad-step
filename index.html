@@ -1833,10 +1833,11 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
 
   document.body.insertAdjacentHTML('beforeend', '<div id="ai-float" hidden><div id="ai-panel" class="card" hidden><h3>مِدادك</h3><p class="muted" id="ai-lock"></p><div id="ai-log" aria-live="polite"><p class="bot" dir="rtl">هلا والله! أنا مِدادك 👋 وش ودك نذاكر اليوم؟</p></div><form id="ai-form"><input id="ai-q" maxlength="2000" required placeholder="اكتب سؤالك…"><button class="btn btn-primary">إرسال</button></form></div><button type="button" id="ai-fab" aria-label="مِدادك" aria-expanded="false"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMDAgLTEwMyAyMDAgMjAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMjQzYThhIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiM2ZDI4YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMmI1ZDEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48Zz48cGF0aCBkPSJNLTk1LTEwYTk1IDg1IDAgMSAxIDQ1IDcyTC04OCA4OGwxMi00NGE4MCA4MCAwIDAgMS0xOS01NFoiIGZpbGw9InVybCgjZykiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLC04KSBzY2FsZSguODIpIj48cGF0aCBkPSJNLTM4LTMwIDAtMTIgMzgtMzAgNTIgMTQgMCA3OC01MiAxNFoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMCA3OFYyMiIgc3Ryb2tlPSIjNmQyOGE4IiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN5PSIxMiIgcj0iMTIiIGZpbGw9IiM2ZDI4YTgiLz48cGF0aCBkPSJNLTM0LTcwSDM0TDM4LTQyIDAtMjYtMzgtNDJaIiBmaWxsPSIjZmZmIi8+PC9nPjxwYXRoIGQ9Ik03MC05Mmw3IDE4IDE4IDctMTggNy03IDE4LTctMTgtMTgtNyAxOC03WiIgZmlsbD0iIzEyYjVkMSIvPjwvZz48L3N2Zz4=" alt=""></button></div>');
   const panel = document.getElementById('ai-panel'), fab = document.getElementById('ai-fab'), fabIcon = fab.innerHTML;
-  fab.onclick = () => { panel.hidden = !panel.hidden; fab.innerHTML = panel.hidden ? fabIcon : '✕'; fab.setAttribute('aria-expanded', !panel.hidden); draw(); if (!panel.hidden) document.getElementById('ai-q').focus(); };
+  fab.onclick = () => { panel.hidden = !panel.hidden; fab.innerHTML = panel.hidden ? fabIcon : '✕'; fab.setAttribute('aria-expanded', !panel.hidden); draw(); };
   setInterval(() => {
     const test = document.getElementById('pt-wrap');
-    document.getElementById('ai-float').hidden = !document.getElementById('app-view').classList.contains('active') || (test && !test.hidden);
+    const sim = document.getElementById('sx'), onMock = document.querySelector('#app-nav .nav-btn.active')?.dataset.tab === 'mock';
+    document.getElementById('ai-float').hidden = !document.getElementById('app-view').classList.contains('active') || (test && !test.hidden) || onMock || !!(sim && !sim.hidden);
   }, 300);
   const history_ = [];
   const studentInfo = () => {
@@ -2590,8 +2591,9 @@ if(app.classList.contains('active'))top();
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); last = point(e); line(last, last); };
   cv.onpointermove = e => { if (!last) return; const p = point(e); line(last, p); last = p; };
   cv.onpointerup = cv.onpointercancel = () => { last = null; };
-  btn.onclick = () => { wb.hidden = !wb.hidden; fit(); };
-  $('wb-x').onclick = () => { wb.hidden = true; };
+  btn.onclick = () => { wb.hidden = !wb.hidden; document.body.classList.toggle('wb-open', !wb.hidden); };
+  new ResizeObserver(fit).observe(cv);
+  $('wb-x').onclick = () => { wb.hidden = true; document.body.classList.remove('wb-open'); };
   $('wb-clear').onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
   wb.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { color = b.dataset.c; wb.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === b)); }; });
   addEventListener('resize', fit);
@@ -2600,10 +2602,82 @@ if(app.classList.contains('active'))top();
     const x = activeSubscription;
     const quarter = x && (x.plan ? x.plan === '3_months' : new Date(x.expires_at) - new Date(x.created_at) > 60 * 864e5);
     const tab = document.querySelector('#app-nav .nav-btn.active')?.dataset.tab;
-    const sx = $('sx'), test = $('pt-wrap');
-    const show = !!(currentUser && quarter && tab !== 'mock' && (!sx || sx.hidden) && (!test || test.hidden));
-    btn.hidden = !show; if (!show) wb.hidden = true;
+    const sx = $('sx');
+    const show = !!(currentUser && quarter && tab !== 'mock' && (!sx || sx.hidden));
+    if (!show) wb.hidden = true;
+    btn.hidden = !show || $('ai-panel')?.hidden === false;
+    document.body.classList.toggle('wb-open', !wb.hidden);
   }, 500);
+})();
+</script>
+<style>
+  #wb-btn { left: 84px; bottom: 16px; }
+  #mbar { left: 152px !important; width: min(340px, calc(100vw - 164px)) !important; }
+  #ai-float { z-index: 4150; }
+  #wb { height: 46vh; transition: transform 0.5s cubic-bezier(.2,.9,.25,1), visibility 0.5s, opacity 0.35s; }
+  #wb[hidden] { display: flex !important; visibility: hidden; opacity: 0; transform: translateY(calc(100% + 20px)); }
+  #bk-view, #pt-wrap { transition: right 0.45s ease, bottom 0.45s ease, opacity 0.3s, transform 0.4s, visibility 0.4s, display 0.3s allow-discrete; }
+  body.wb-open { padding-bottom: 48vh; }
+  body.wb-open #bk-view, body.wb-open #pt-wrap { bottom: calc(46vh + 16px); }
+  body.wb-open #ai-float, body.wb-open #wb-btn { bottom: calc(46vh + 20px); }
+  body.wb-open #ai-log { max-height: 20vh; }
+  @media (min-width: 900px) {
+    #wb { left: auto; right: 8px; top: 8px; height: auto; width: 420px; }
+    #wb[hidden] { transform: translateX(calc(100% + 20px)); }
+    body.wb-open { padding: 0 436px 0 0; }
+    body.wb-open #bk-view, body.wb-open #pt-wrap { right: 436px; bottom: 0; }
+    body.wb-open #ai-float, body.wb-open #wb-btn { bottom: 16px; }
+  }
+  .tj-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
+  .tj-pick button { border: 0; border-radius: 20px; padding: 1.4rem; color: #fff; cursor: pointer; font: inherit; font-size: 1.4rem; font-weight: 800; }
+  #tj-body fieldset { border: 1px solid var(--border-soft); border-radius: 14px; padding: 0.9rem; margin-top: 0.8rem; direction: ltr; text-align: left; }
+  #tj-body label { display: block; padding: 0.5rem; cursor: pointer; }
+  #tj-body input { width: 18px; height: 18px; margin: 0 8px 0 0; padding: 0; vertical-align: middle; accent-color: #7c2fb0; }
+  #tj-body .tj-pick + * { margin-top: 1rem; }
+  #tj-body label.ok { color: #16a34a; font-weight: 700; } #tj-body label.no { color: #dc2626; }
+</style>
+<script>
+(() => {
+  const nav = document.getElementById('app-nav'), bank = nav.querySelector('[data-tab="bank"]');
+  bank.insertAdjacentHTML('afterend', '<button type="button" class="nav-btn" data-tab="tajmee">التجميعات</button>');
+  const mock = nav.querySelector('[data-tab="mock"]'), mist = nav.querySelector('[data-tab="mistakes"]');
+  if (mock && mist) mist.before(mock);
+  document.getElementById('tab-mock').parentElement.insertAdjacentHTML('beforeend', `<div id="tab-tajmee" class="app-tab" style="display:none"><div class="card"><h3>التجميعات</h3><p class="muted">أسئلة تدريبية على نمط STEP.</p>
+    <div class="tj-pick"><button type="button" data-s="r" style="background:#233a86">Reading</button><button type="button" data-s="l" style="background:#6b2a9e">Listening</button><button type="button" data-s="g" style="background:#0e7f99">Grammar</button></div><div id="tj-body"></div></div></div>`);
+  nav.querySelector('[data-tab="tajmee"]').onclick = () => switchAppTab('tajmee');
+  // [النص أو المقطع، الأسئلة] والإجابة الصحيحة أول خيار
+  const D = {
+    l: [
+      ['Good morning. The science museum opens at nine today. The space show starts at eleven on the second floor. Tickets for students are half price.', ['When does the museum open?|At nine|At eight|At ten|At eleven', 'Where is the space show?|On the second floor|On the first floor|Outside|In the shop', 'Who gets half price?|Students|Teachers|Drivers|Visitors over sixty']],
+      ['Woman: Did you finish the book I lent you? Man: Not yet. I have two chapters left. I will return it on Sunday.', ['What did the woman lend him?|A book|A pen|A laptop|Money', 'How many chapters are left?|Two|Three|Five|None', 'When will he return it?|On Sunday|On Monday|Tonight|Next month']],
+      ['Drinking enough water helps you concentrate. When the body is short of water, people may feel tired and get headaches. Keep a bottle near you while studying.', ['What is the talk about?|Water and concentration|Healthy food|Sleep|Sports rules', 'A lack of water may cause:|Headaches|Better memory|More energy|Good sleep', 'What does the speaker advise?|Keep a bottle near you|Drink coffee|Study at night|Skip breaks']]
+    ],
+    r: [['Many students study better in short sessions with breaks than in one long session. Short breaks help the mind rest and remember more.', ['The passage is about:|Study sessions and breaks|School buildings|Sleep disorders|Exam fees', 'Breaks help the mind:|Rest and remember|Forget|Stop working|Become bored', 'Which is better according to the passage?|Short sessions|One long session|No study|Studying without rest']]],
+    g: [['', ['He ___ to work by bus every day.|goes|go|going|gone', 'They ___ dinner when I arrived.|were having|have|are having|has had', 'This house ___ in 1990.|was built|built|is building|has build', 'If she calls, I ___ her.|will tell|told|would told|telling', 'I am looking forward to ___ you.|meeting|meet|met|meets']]]
+  };
+  const body = document.getElementById('tj-body');
+  const show = s => {
+    speechSynthesis.cancel(); body.innerHTML = '';
+    D[s].forEach(([text, qs], g) => {
+      if (s === 'l') body.insertAdjacentHTML('beforeend', `<p style="margin-top:1rem"><button type="button" class="btn" data-play="${g}">▶ تشغيل المقطع ${g + 1}</button> <button type="button" class="btn btn-ghost" data-stop>■ إيقاف</button></p>`);
+      else if (text) body.insertAdjacentHTML('beforeend', `<p dir="ltr" style="text-align:left;margin-top:1rem">${text}</p>`);
+      qs.forEach((line, i) => {
+        const [q, ...o] = line.split('|');
+        body.insertAdjacentHTML('beforeend', `<fieldset><legend>${q}</legend>${o.map((x, j) => [x, j]).sort(() => Math.random() - 0.5).map(([x, j]) => `<label><input type="radio" name="tj${s}${g}-${i}" value="${j}"> ${x}</label>`).join('')}</fieldset>`);
+      });
+    });
+  };
+  const tab = document.getElementById('tab-tajmee');
+  tab.onclick = e => {
+    const d = e.target.dataset;
+    if (d.s) show(d.s);
+    else if (d.stop !== undefined) speechSynthesis.cancel();
+    else if (d.play !== undefined) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(D.l[d.play][0]); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); }
+  };
+  tab.onchange = e => {
+    const set = e.target.closest('fieldset');
+    set.querySelectorAll('input').forEach(i => { i.disabled = true; if (i.value === '0') i.parentElement.className = 'ok'; else if (i.checked) i.parentElement.className = 'no'; });
+  };
 })();
 </script>
 </body>
