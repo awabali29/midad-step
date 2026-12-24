@@ -2656,43 +2656,64 @@ if(app.classList.contains('active'))top();
     ],
     g: [['', ['He ___ to work by bus every day.|goes|go|going|gone', 'They ___ dinner when I arrived.|were having|have|are having|has had', 'This house ___ in 1990.|was built|built|is building|has build', 'If she calls, I ___ her.|will tell|told|would told|telling', 'I look forward to ___ you.|meeting|meet|met|meets', 'She has lived here ___ 2020.|since|for|from|at', 'The man ___ called is my uncle.|who|which|whose|where', 'He is the ___ player in the team.|best|better|good|most good', 'You ___ smoke here. It is forbidden.|must not|might|would|need', 'There is not ___ sugar left.|much|many|a few|several']]]
   };
-  const NAMES = { r: ['Reading', 'القراءة', '#233a86', '<path d="M3 5c4-2 7 0 9 1 2-1 5-3 9-1v14c-4-2-7 0-9 1-2-1-5-3-9-1zM12 6v14"/>'], l: ['Listening', 'الاستماع', '#6b2a9e', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>'], g: ['Grammar', 'القواعد', '#0e7f99', '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3M13 20h7"/>'] };
+  const NAMES = { r: ['Reading', 'القراءة', '#55217f', '<path d="M3 5c4-2 7 0 9 1 2-1 5-3 9-1v14c-4-2-7 0-9 1-2-1-5-3-9-1zM12 6v14"/>'], l: ['Listening', 'الاستماع', '#6b5ea8', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>'], g: ['Grammar', 'القواعد', '#233a86', '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3M13 20h7"/>'] };
   const tab = document.getElementById('tab-tajmee');
   let sec = null;
   const stop = () => speechSynthesis.cancel();
   const home = () => {
     stop(); sec = null;
-    tab.innerHTML = `<div class="card"><h3>التجميعات</h3><p class="muted">أسئلة تدريبية على نمط STEP.</p><div class="tj-pick">${Object.entries(NAMES).map(([k, [en, ar, c, icon]]) => `<button type="button" data-s="${k}" style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${en}<small>${ar}</small></button>`).join('')}</div></div>`;
+    tab.innerHTML = `<div class="card"><h3>التجميعات</h3><p class="muted">أسئلة تدريبية على نمط STEP.</p><div class="tj-pick">${['r', 'g', 'l'].map(k => [k, NAMES[k]]).map(([k, [en, ar, c, icon]]) => `<button type="button" data-s="${k}" style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${en}<small>${ar}</small></button>`).join('')}</div></div>`;
   };
   const list = s => {
     stop(); sec = s;
     tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" data-home>↩ رجوع</button><h3>تجميعات ${NAMES[s][1]}</h3><div class="tj-list">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="btn" data-set="${i}" ${i ? 'disabled' : ''}>القسم ${i + 1}<small>${i ? 'قريباً' : '10 أسئلة'}</small></button>`).join('')}</div></div>`;
   };
+  let Q = [], cur = 0, ans = [], done = false;
+  const speak = g => { stop(); const u = new SpeechSynthesisUtterance(SETS.l[g][0]); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); };
   const quiz = () => {
-    let n = 0;
-    tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" data-s="${sec}">↩ رجوع</button><h3>${NAMES[sec][1]}: القسم 1</h3>${SETS[sec].map(([text, qs], g) => (sec === 'l' ? `<p class="tj-play"><button type="button" class="btn" data-play="${g}">▶ تشغيل المقطع ${g + 1}</button> <button type="button" class="btn btn-ghost" data-stop>■ إيقاف</button></p>` : text ? `<p class="tj-text" dir="ltr">${text}</p>` : '') + qs.map(line => {
-      const [q, ...o] = line.split('|'), i = ++n;
-      return `<fieldset><legend>${i}. ${q}</legend>${o.map((x, j) => [x, j]).sort(() => Math.random() - 0.5).map(([x, j]) => `<label><input type="radio" name="tj${i}" value="${j}"> ${x}</label>`).join('')}</fieldset>`;
-    }).join('')).join('')}</div>`;
-    scrollTo(0, 0);
+    Q = SETS[sec].flatMap(([text, qs], g) => qs.map(line => {
+      const [q, ...o] = line.split('|');
+      return { q, g, text, o: o.map((x, j) => [x, j]).sort(() => Math.random() - 0.5) };
+    }));
+    cur = 0; ans = []; done = false; show(); scrollTo(0, 0);
+  };
+  const cheer = () => {
+    const wrong = Q.filter((x, i) => ans[i] !== 0).length;
+    return wrong === 0 ? 'كفو! جبتها كاملة، استمر على هالمستوى.' : wrong >= 2 ? `لا يهمك، غلطت في ${wrong} وكل غلطة تعلمك. راجعها وبتجيبها المرة الجاية.` : 'ممتاز! غلطة وحدة بس، قربت من الكاملة.';
+  };
+  const show = () => {
+    stop();
+    const x = Q[cur], left = Q.length - ans.filter(v => v !== undefined).length;
+    const head = sec === 'l' ? `<p class="tj-play"><button type="button" class="btn" data-play="${x.g}">▶ تشغيل المقطع ${x.g + 1}</button> <button type="button" class="btn btn-ghost" data-stop>■ إيقاف</button></p>${done ? `<p class="tj-text" dir="ltr">${x.text}</p>` : ''}` : x.text ? `<div class="tj-text tj-passage" dir="ltr">${x.text}</div>` : '';
+    const note = done ? '' : cur === Math.floor(Q.length / 2) ? 'وصلت النص، كمّل يا بطل!' : left === 0 ? 'خلصتها كلها، سلّم وشوف نتيجتك.' : '';
+    tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" data-s="${sec}">↩ رجوع</button><h3>${NAMES[sec][1]}: القسم 1</h3>
+      ${done ? `<div class="tj-score"><strong>${Q.filter((y, i) => ans[i] === 0).length} من ${Q.length}</strong><p>${cheer()}</p></div>` : ''}
+      <div class="tj-dots" dir="ltr">${Q.map((y, i) => `<button type="button" data-q="${i}" class="${i === cur ? 'cur ' : ''}${done ? (ans[i] === 0 ? 'ok' : 'no') : ans[i] !== undefined ? 'set' : ''}">${i + 1}</button>`).join('')}</div>
+      ${head}<div class="tj-q" dir="ltr"><p class="tj-title">${x.q}</p>${x.o.map(([t, j], n) => `<button type="button" class="tj-opt ${done ? (j === 0 ? 'ok' : ans[cur] === j ? 'no' : '') : ans[cur] === j ? 'set' : ''}" data-a="${j}" ${done ? 'disabled' : ''}><b>${'ABCD'[n]}</b><span>${t}</span></button>`).join('')}</div>
+      <p class="tj-note">${note}</p>
+      <div class="tj-nav"><button type="button" class="btn" data-go="-1" ${cur ? '' : 'disabled'}>السابق</button><button type="button" class="btn" data-go="1" ${cur < Q.length - 1 ? '' : 'disabled'}>التالي</button></div>
+      ${done ? '<button type="button" class="btn btn-primary tj-send" data-set="0">أعد المحاولة</button>' : '<button type="button" class="btn btn-primary tj-send" data-submit>تسليم الإجابات</button>'}</div>`;
+    if (done && ans[cur] !== 0) window.askMidad?.(tab.querySelector('.tj-q'));
   };
   tab.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || b.classList.contains('ask-midad')) return;
     const d = b.dataset;
     if (d.s) list(d.s);
     else if (d.home !== undefined) home();
     else if (d.set !== undefined) quiz();
     else if (d.stop !== undefined) stop();
-    else if (d.play !== undefined) { stop(); const u = new SpeechSynthesisUtterance(SETS.l[d.play][0]); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); }
-  });
-  tab.addEventListener('change', e => {
-    const set = e.target.closest('fieldset');
-    set.querySelectorAll('input').forEach(i => { i.disabled = true; if (i.value === '0') i.parentElement.className = 'ok'; else if (i.checked) i.parentElement.className = 'no'; });
+    else if (d.play !== undefined) speak(d.play);
+    else if (d.q !== undefined) { cur = Number(d.q); show(); }
+    else if (d.go !== undefined) { cur += Number(d.go); show(); }
+    else if (d.a !== undefined) { ans[cur] = Number(d.a); show(); }
+    else if (d.submit !== undefined) {
+      const miss = Q.findIndex((x, i) => ans[i] === undefined);
+      if (miss >= 0) { cur = miss; show(); tab.querySelector('.tj-note').textContent = 'جاوب على كل الأسئلة قبل التسليم.'; return; }
+      done = true; cur = Math.max(0, Q.findIndex((x, i) => ans[i] !== 0)); show(); scrollTo(0, 0);
+    }
   });
   nav.querySelector('[data-tab="tajmee"]').onclick = () => { home(); switchAppTab('tajmee'); scrollTo(0, 0); };
   home();
-  // زر «التجميعات» داخل البنوك يفتح نفس القسم
-  document.addEventListener('click', e => { if (e.target.closest('#bk-pick [data-v="old"]')) { e.stopPropagation(); home(); switchAppTab('tajmee'); } }, true);
 })();
 </script>
 <style>
@@ -2745,7 +2766,7 @@ if(app.classList.contains('active'))top();
     };
     box.append(b);
   };
-  document.addEventListener('change', e => { const set = e.target.closest('#tab-tajmee fieldset'); if (set) setTimeout(() => { if (set.querySelector('label.no')) offer(set); }, 0); });
+  window.askMidad = offer;
   document.addEventListener('click', e => {
     const o = e.target.closest('#tab-bank .option-btn, #tab-mistakes .option-btn'); if (!o) return;
     const box = o.closest('.card');
@@ -2768,5 +2789,25 @@ if(app.classList.contains('active'))top();
 <script>
 (() => { const help = document.getElementById('help-bottom'); document.querySelectorAll('.app-tab').forEach(t => { if (help && t.parentElement === help.parentElement) help.before(t); }); })();
 </script>
+<style>
+  .tj-list .btn { min-height: 130px; font-size: 1.35rem; font-weight: 800; border-radius: 22px; }
+  .tj-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .tj-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.8rem 0; }
+  .tj-dots button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-soft); background: var(--bg-card-2); color: var(--text-main); cursor: pointer; }
+  .tj-dots .set { background: #55217f; color: #fff; } .tj-dots .ok { background: #16a34a; color: #fff; } .tj-dots .no { background: #dc2626; color: #fff; }
+  .tj-dots .cur { outline: 3px solid #12a9c9; }
+  .tj-passage { background: var(--bg-card-2); border-radius: 16px; padding: 1rem; line-height: 1.9; max-height: 34vh; overflow: auto; }
+  .tj-q { text-align: left; margin-top: 1rem; }
+  .tj-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.8rem; }
+  .tj-opt { display: flex; align-items: center; gap: 0.8rem; width: 100%; text-align: left; margin-bottom: 0.6rem; padding: 0.8rem; min-height: 60px; border-radius: 16px; border: 2px solid var(--border-soft); background: var(--bg-card-2); color: var(--text-main); font: inherit; font-size: 1.1rem; cursor: pointer; }
+  .tj-opt b { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-card); }
+  .tj-opt.set { border-color: #7c2fb0; background: rgba(124,47,176,0.18); } .tj-opt.set b { background: #7c2fb0; color: #fff; }
+  .tj-opt.ok { border-color: #16a34a; background: rgba(22,163,74,0.16); } .tj-opt.no { border-color: #dc2626; background: rgba(220,38,38,0.14); }
+  .tj-nav { display: flex; justify-content: space-between; margin: 0.6rem 0; }
+  .tj-send { width: 100%; padding: 0.9rem; }
+  .tj-note { text-align: center; color: var(--text-muted); min-height: 1.6em; }
+  .tj-score { text-align: center; margin-top: 0.8rem; padding: 1rem; border-radius: 18px; border: 1px solid var(--border-strong); }
+  .tj-score strong { font-size: 2rem; }
+</style>
 </body>
 </html>
