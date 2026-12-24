@@ -1020,6 +1020,9 @@ const res = await sb.auth.signInWithPassword({ email, password });
         }
         if (!up.data.session) {
           if (up.data.user?.identities?.length === 0) return fail('كلمة المرور غير صحيحة.');
+          // التحقق متوقف مؤقتاً: ندخل مباشرة
+          const again = await sb.auth.signInWithPassword({ email, password });
+          if (!again.error) { closeAuthModal(); await syncSession(); return; }
           msg.className = 'msg-box msg-ok';
           window.askCode(email);
           msg.textContent = 'أرسلنا رمز التحقق إلى بريدك. اكتبه هنا، وشيّك على البريد غير المرغوب.';
@@ -1448,7 +1451,7 @@ document.getElementById('bank-explanation').textContent = `الشرح: ${q.expla
       <select id="pf-gender" required><option value="">اختر</option><option>ذكر</option><option>أنثى</option></select>
       <label for="pf-phone">رقم الجوال</label><input id="pf-phone" type="tel" dir="ltr" autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="10 أرقام" placeholder="05XXXXXXXX" oninput="this.value=this.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,10)" required />
       <button class="btn btn-primary" type="submit">حفظ</button>
-      <button class="btn btn-ghost" type="button" id="pf-later">لاحقاً</button>
+      
       <p class="msg-box msg-err" id="pf-msg"></p>
     </form>
   </div>
@@ -1459,7 +1462,7 @@ document.getElementById('bank-explanation').textContent = `الشرح: ${q.expla
       const btn = document.createElement('button');
       btn.id = 'account-btn'; btn.type = 'button'; btn.hidden = true; btn.setAttribute('aria-label', 'حسابي');
       document.querySelector('.header-left').appendChild(btn);
-      let user = null, skipped = false, greeted = null;
+      let user = null, greeted = null;
       // شخصية طالب أو طالبة حسب الجنس
       const avatar = g => `<svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#dbeafe"/>${g === 'أنثى' ? '<path d="M13 52V30C13 4 51 4 51 30v22z" fill="#5b2287"/>' : ''}<path d="M12 64c2-24 38-24 40 0z" fill="#3b4fc4"/><circle cx="32" cy="30" r="14" fill="#f2c29b"/>${g === 'أنثى' ? '<path d="M18 28c2-18 26-18 28 0-10-1-17-5-20-9-1 5-4 8-8 9z" fill="#5b2287"/>' : '<path d="M17 29C13 9 51 9 47 29c-3-9-8-8-15-9-7 1-12 0-15 9z" fill="#3a2415"/>'}<circle cx="27" cy="31" r="1.8" fill="#222"/><circle cx="37" cy="31" r="1.8" fill="#222"/><path d="M27 37q5 4 10 0" fill="none" stroke="#222" stroke-width="1.8" stroke-linecap="round"/><path d="M32 5L54 14 32 23 10 14z" fill="#111a44"/><path d="M22 19v5q10-5 20 0v-5l-10 4z" fill="#111a44"/><path d="M51 15v13" stroke="#f5b301" stroke-width="2.5"/><circle cx="51" cy="29" r="2.5" fill="#f5b301"/></svg>`;
       const openForm = () => {
@@ -1468,10 +1471,9 @@ document.getElementById('bank-explanation').textContent = `الشرح: ${q.expla
         $('account-menu').hidden = true; $('profile-wrap').hidden = false;
       };
       const show = u => {
-        const isNew = u?.id !== user?.id;
-        user = u || null; btn.hidden = !user;
+                user = u || null; btn.hidden = !user;
         if (!user) { greeted = null; $('hero-hello').hidden = true; }
-        if (!user) { $('account-menu').hidden = $('profile-wrap').hidden = true; skipped = false; return; }
+        if (!user) { $('account-menu').hidden = $('profile-wrap').hidden = true; return; }
         const m = user.user_metadata || {};
         btn.innerHTML = avatar(m.gender);
         setTimeout(() => { $('paywall-email').textContent = m.full_name || '';
@@ -1479,14 +1481,14 @@ document.getElementById('bank-explanation').textContent = `الشرح: ${q.expla
           const hi = $('hero-hello'); hi.textContent = m.full_name ? `مرحباً ${m.full_name}` : ''; hi.hidden = !activeSubscription || !m.full_name; }, 600);
         if (m.full_name && greeted !== user.id) { greeted = user.id; const t = $('hello'); t.textContent = `مرحباً ${m.full_name}!`; t.hidden = false; setTimeout(() => { t.hidden = true; }, 4000); }
         $('acc-name').textContent = m.full_name || 'حسابي';
-        $('acc-edit').style.display = m.full_name && m.phone ? 'none' : '';
+        $('acc-edit').style.display = m.full_name && m.gender && m.phone ? 'none' : '';
 $('acc-info').textContent = [user.email, m.gender && 'الجنس: ' + m.gender, m.phone && 'الجوال: ' + m.phone].filter(Boolean).join('\n');
-        if (isNew && !m.full_name && !skipped) openForm();
+        if (!(m.full_name && m.gender && m.phone) && $('profile-wrap').hidden) openForm();
       };
       btn.onclick = () => { $('account-menu').hidden = !$('account-menu').hidden; };
       $('acc-edit').onclick = openForm;
       $('acc-out').onclick = () => { $('account-menu').hidden = true; signOutUser(); };
-      $('pf-later').onclick = () => { skipped = true; $('profile-wrap').hidden = true; };
+      
       $('profile-box').onsubmit = async e => {
         e.preventDefault();
         const { data, error } = await sb.auth.updateUser({ data: { full_name: $('pf-name').value.trim(), gender: $('pf-gender').value, phone: $('pf-phone').value.trim() } });
