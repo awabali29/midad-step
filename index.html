@@ -2257,7 +2257,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
 
 
 </section>
-  <section><h2>قارن الباقات</h2><table class="cmp"><thead><tr><th>الميزة</th><th>شهر<br>59 ر.س</th><th>3 أشهر<br>99 ر.س</th></tr></thead><tbody><tr><th>البنوك</th><td>✓</td><td>✓</td></tr><tr><th>محاكي STEP</th><td>✓</td><td>✓</td></tr><tr><th>جدول المذاكرة</th><td>✓</td><td>✓</td></tr><tr><th>الدروس</th><td>✓</td><td>✓</td></tr><tr><th>النخلة</th><td>✓</td><td>✓</td></tr><tr><th>مِدادك الذكي</th><td>—</td><td>✓</td></tr><tr><th>السبورة الذكية</th><td>—</td><td>✓</td></tr></tbody></table></section>
+  <section><h2>قارن الباقات</h2><table class="cmp"><thead><tr><th>الميزة</th><th>شهر<br>59 ر.س</th><th>3 أشهر<br>99 ر.س</th></tr></thead><tbody><tr><th>البنوك</th><td>✓</td><td>✓</td></tr><tr><th>محاكي STEP</th><td>✓</td><td>✓</td></tr><tr><th>جدول المذاكرة</th><td>✓</td><td>✓</td></tr><tr><th>الدروس</th><td>✓</td><td>✓</td></tr><tr><th>النخلة</th><td>✓</td><td>✓</td></tr><tr><th>مِدادك الذكي</th><td>—</td><td>✓</td></tr><tr><th>السبورة الذكية</th><td>—</td><td>✓</td></tr><tr><th>محاولات المحاكي</th><td>10</td><td>لا نهائية</td></tr></tbody></table></section>
   <section id="reviews" hidden><h2>آراء الطلاب</h2><div class="grid-3"></div></section>
 </div>
 <style>
@@ -2605,7 +2605,7 @@ if(app.classList.contains('active'))top();
     const sx = $('sx');
     const show = !!(currentUser && quarter && tab !== 'mock' && (!sx || sx.hidden));
     if (!show) wb.hidden = true;
-    btn.hidden = !show || $('ai-panel')?.hidden === false;
+    btn.hidden = !show;
     document.body.classList.toggle('wb-open', !wb.hidden);
   }, 500);
 })();
@@ -2642,43 +2642,131 @@ if(app.classList.contains('active'))top();
   bank.insertAdjacentHTML('afterend', '<button type="button" class="nav-btn" data-tab="tajmee">التجميعات</button>');
   const mock = nav.querySelector('[data-tab="mock"]'), mist = nav.querySelector('[data-tab="mistakes"]');
   if (mock && mist) mist.before(mock);
-  document.getElementById('tab-mock').parentElement.insertAdjacentHTML('beforeend', `<div id="tab-tajmee" class="app-tab" style="display:none"><div class="card"><h3>التجميعات</h3><p class="muted">أسئلة تدريبية على نمط STEP.</p>
-    <div class="tj-pick"><button type="button" data-s="r" style="background:#233a86">Reading</button><button type="button" data-s="l" style="background:#6b2a9e">Listening</button><button type="button" data-s="g" style="background:#0e7f99">Grammar</button></div><div id="tj-body"></div></div></div>`);
-  nav.querySelector('[data-tab="tajmee"]').onclick = () => switchAppTab('tajmee');
-  // [النص أو المقطع، الأسئلة] والإجابة الصحيحة أول خيار
-  const D = {
+  document.getElementById('tab-mock').insertAdjacentHTML('afterend', '<div id="tab-tajmee" class="app-tab" style="display:none"></div>');
+  // المقاطع والقطع: [النص، الأسئلة] والإجابة الصحيحة أول خيار
+  const SETS = {
     l: [
-      ['Good morning. The science museum opens at nine today. The space show starts at eleven on the second floor. Tickets for students are half price.', ['When does the museum open?|At nine|At eight|At ten|At eleven', 'Where is the space show?|On the second floor|On the first floor|Outside|In the shop', 'Who gets half price?|Students|Teachers|Drivers|Visitors over sixty']],
+      ['Good morning. The science museum opens at nine today. The space show starts at eleven on the second floor. Tickets for students are half price.', ['When does the museum open?|At nine|At eight|At ten|At eleven', 'Where is the space show?|On the second floor|On the first floor|Outside|In the shop', 'Who gets half price?|Students|Teachers|Drivers|Seniors']],
       ['Woman: Did you finish the book I lent you? Man: Not yet. I have two chapters left. I will return it on Sunday.', ['What did the woman lend him?|A book|A pen|A laptop|Money', 'How many chapters are left?|Two|Three|Five|None', 'When will he return it?|On Sunday|On Monday|Tonight|Next month']],
-      ['Drinking enough water helps you concentrate. When the body is short of water, people may feel tired and get headaches. Keep a bottle near you while studying.', ['What is the talk about?|Water and concentration|Healthy food|Sleep|Sports rules', 'A lack of water may cause:|Headaches|Better memory|More energy|Good sleep', 'What does the speaker advise?|Keep a bottle near you|Drink coffee|Study at night|Skip breaks']]
+      ['Drinking enough water helps you concentrate. When the body is short of water, people may feel tired and get headaches. Keep a bottle near you while studying.', ['What is the talk about?|Water and focus|Healthy food|Sleep|Sports rules', 'A lack of water may cause:|Headaches|Better memory|More energy|Good sleep', 'What does the speaker advise?|Keep a bottle nearby|Drink coffee|Study at night|Skip breaks', 'When should you keep the bottle near?|While studying|While sleeping|While driving|While cooking']]
     ],
-    r: [['Many students study better in short sessions with breaks than in one long session. Short breaks help the mind rest and remember more.', ['The passage is about:|Study sessions and breaks|School buildings|Sleep disorders|Exam fees', 'Breaks help the mind:|Rest and remember|Forget|Stop working|Become bored', 'Which is better according to the passage?|Short sessions|One long session|No study|Studying without rest']]],
-    g: [['', ['He ___ to work by bus every day.|goes|go|going|gone', 'They ___ dinner when I arrived.|were having|have|are having|has had', 'This house ___ in 1990.|was built|built|is building|has build', 'If she calls, I ___ her.|will tell|told|would told|telling', 'I am looking forward to ___ you.|meeting|meet|met|meets']]]
+    r: [
+      ['Many students study better in short sessions with breaks than in one long session. Short breaks help the mind rest and remember more.', ['The passage is mainly about:|Study sessions and breaks|School buildings|Sleep disorders|Exam fees', 'Breaks help the mind:|Rest and remember|Forget|Stop working|Get bored', 'Which is better?|Short sessions|One long session|No study|No rest', '“Rest” is closest to:|Relax|Run|Write|Shout', 'The writer would advise students to:|Take short breaks|Study all night|Skip class|Avoid books']],
+      ['Camels are well adapted to desert life. They can go for days without water, and their wide feet stop them from sinking into the sand. Long eyelashes protect their eyes from dust.', ['The passage describes:|How camels suit the desert|Desert weather|Camel racing|Sand types', 'Wide feet help camels:|Not sink in sand|Run in water|Climb trees|Dig wells', 'Eyelashes protect against:|Dust|Rain|Noise|Cold food', 'Camels can live without water for:|Days|One hour|Years|Minutes', '“Adapted” means:|Suited|Hurt|Lost|Sold']]
+    ],
+    g: [['', ['He ___ to work by bus every day.|goes|go|going|gone', 'They ___ dinner when I arrived.|were having|have|are having|has had', 'This house ___ in 1990.|was built|built|is building|has build', 'If she calls, I ___ her.|will tell|told|would told|telling', 'I look forward to ___ you.|meeting|meet|met|meets', 'She has lived here ___ 2020.|since|for|from|at', 'The man ___ called is my uncle.|who|which|whose|where', 'He is the ___ player in the team.|best|better|good|most good', 'You ___ smoke here. It is forbidden.|must not|might|would|need', 'There is not ___ sugar left.|much|many|a few|several']]]
   };
-  const body = document.getElementById('tj-body');
-  const show = s => {
-    speechSynthesis.cancel(); body.innerHTML = '';
-    D[s].forEach(([text, qs], g) => {
-      if (s === 'l') body.insertAdjacentHTML('beforeend', `<p style="margin-top:1rem"><button type="button" class="btn" data-play="${g}">▶ تشغيل المقطع ${g + 1}</button> <button type="button" class="btn btn-ghost" data-stop>■ إيقاف</button></p>`);
-      else if (text) body.insertAdjacentHTML('beforeend', `<p dir="ltr" style="text-align:left;margin-top:1rem">${text}</p>`);
-      qs.forEach((line, i) => {
-        const [q, ...o] = line.split('|');
-        body.insertAdjacentHTML('beforeend', `<fieldset><legend>${q}</legend>${o.map((x, j) => [x, j]).sort(() => Math.random() - 0.5).map(([x, j]) => `<label><input type="radio" name="tj${s}${g}-${i}" value="${j}"> ${x}</label>`).join('')}</fieldset>`);
-      });
-    });
-  };
+  const NAMES = { r: ['Reading', 'القراءة', '#233a86', '<path d="M3 5c4-2 7 0 9 1 2-1 5-3 9-1v14c-4-2-7 0-9 1-2-1-5-3-9-1zM12 6v14"/>'], l: ['Listening', 'الاستماع', '#6b2a9e', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>'], g: ['Grammar', 'القواعد', '#0e7f99', '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3M13 20h7"/>'] };
   const tab = document.getElementById('tab-tajmee');
-  tab.onclick = e => {
-    const d = e.target.dataset;
-    if (d.s) show(d.s);
-    else if (d.stop !== undefined) speechSynthesis.cancel();
-    else if (d.play !== undefined) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(D.l[d.play][0]); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); }
+  let sec = null;
+  const stop = () => speechSynthesis.cancel();
+  const home = () => {
+    stop(); sec = null;
+    tab.innerHTML = `<div class="card"><h3>التجميعات</h3><p class="muted">أسئلة تدريبية على نمط STEP.</p><div class="tj-pick">${Object.entries(NAMES).map(([k, [en, ar, c, icon]]) => `<button type="button" data-s="${k}" style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${en}<small>${ar}</small></button>`).join('')}</div></div>`;
   };
-  tab.onchange = e => {
+  const list = s => {
+    stop(); sec = s;
+    tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" data-home>↩ رجوع</button><h3>تجميعات ${NAMES[s][1]}</h3><div class="tj-list">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="btn" data-set="${i}" ${i ? 'disabled' : ''}>القسم ${i + 1}<small>${i ? 'قريباً' : '10 أسئلة'}</small></button>`).join('')}</div></div>`;
+  };
+  const quiz = () => {
+    let n = 0;
+    tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" data-s="${sec}">↩ رجوع</button><h3>${NAMES[sec][1]}: القسم 1</h3>${SETS[sec].map(([text, qs], g) => (sec === 'l' ? `<p class="tj-play"><button type="button" class="btn" data-play="${g}">▶ تشغيل المقطع ${g + 1}</button> <button type="button" class="btn btn-ghost" data-stop>■ إيقاف</button></p>` : text ? `<p class="tj-text" dir="ltr">${text}</p>` : '') + qs.map(line => {
+      const [q, ...o] = line.split('|'), i = ++n;
+      return `<fieldset><legend>${i}. ${q}</legend>${o.map((x, j) => [x, j]).sort(() => Math.random() - 0.5).map(([x, j]) => `<label><input type="radio" name="tj${i}" value="${j}"> ${x}</label>`).join('')}</fieldset>`;
+    }).join('')).join('')}</div>`;
+    scrollTo(0, 0);
+  };
+  tab.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.s) list(d.s);
+    else if (d.home !== undefined) home();
+    else if (d.set !== undefined) quiz();
+    else if (d.stop !== undefined) stop();
+    else if (d.play !== undefined) { stop(); const u = new SpeechSynthesisUtterance(SETS.l[d.play][0]); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); }
+  });
+  tab.addEventListener('change', e => {
     const set = e.target.closest('fieldset');
     set.querySelectorAll('input').forEach(i => { i.disabled = true; if (i.value === '0') i.parentElement.className = 'ok'; else if (i.checked) i.parentElement.className = 'no'; });
-  };
+  });
+  nav.querySelector('[data-tab="tajmee"]').onclick = () => { home(); switchAppTab('tajmee'); scrollTo(0, 0); };
+  home();
+  // زر «التجميعات» داخل البنوك يفتح نفس القسم
+  document.addEventListener('click', e => { if (e.target.closest('#bk-pick [data-v="old"]')) { e.stopPropagation(); home(); switchAppTab('tajmee'); } }, true);
 })();
+</script>
+<style>
+  .tj-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .tj-pick button { border: 0; border-radius: 26px; min-height: 180px; color: #fff; cursor: pointer; font: inherit; font-size: 1.9rem; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; }
+  .tj-pick svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tj-pick small { font-size: 1rem; font-weight: 500; }
+  .tj-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.7rem; margin-top: 0.8rem; }
+  .tj-list .btn { min-height: 80px; border-radius: 18px; }
+  .tj-list small { display: block; opacity: 0.75; }
+  .tj-play, .tj-text { margin-top: 1rem; } .tj-text { text-align: left; }
+  #tab-tajmee fieldset { border: 1px solid var(--border-soft); border-radius: 14px; padding: 0.9rem; margin-top: 0.8rem; direction: ltr; text-align: left; }
+  #tab-tajmee label { display: block; padding: 0.5rem; cursor: pointer; }
+  #tab-tajmee input { width: 18px; height: 18px; margin: 0 8px 0 0; padding: 0; vertical-align: middle; accent-color: #7c2fb0; }
+  #tab-tajmee label.ok { color: #16a34a; font-weight: 700; } #tab-tajmee label.no { color: #dc2626; }
+  /* الأزرار العائمة: السبورة فوق مِدادك، وتنزل يمينه لما تفتح المحادثة */
+  #wb-btn { left: 16px; bottom: 88px; transition: left 0.3s, bottom 0.3s; }
+  body.ai-open #wb-btn { left: 84px; bottom: 16px; }
+  #mbar { left: 88px !important; width: min(340px, calc(100vw - 100px)) !important; }
+  body.wb-open #wb-btn { bottom: calc(46vh + 92px); }
+  body.wb-open.ai-open #wb-btn { bottom: calc(46vh + 20px); }
+  @media (min-width: 900px) { body.wb-open #wb-btn { bottom: 88px; } body.wb-open.ai-open #wb-btn { bottom: 16px; } }
+  /* بطاقات الرئيسية أكبر */
+  #home-extra { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  #home-extra .card { padding: 1.6rem; min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  #home-extra h3 { font-size: 1.5rem; } #home-extra p { font-size: 1.1rem; }
+  #home-extra .btn { width: 100%; font-size: 1.15rem; padding: 0.9rem; }
+  #home-extra h3::before { content: ''; display: block; width: 72px; height: 72px; margin: 0 auto 0.6rem; border-radius: 22px; background: var(--ic) center / 40px no-repeat, linear-gradient(120deg,#3b4fc4,#7c2fb0 55%,#12a9c9); }
+  #goal-ring { width: 140px; height: 140px; font-size: 1.6rem; }
+  .ask-midad { display: block; width: 100%; margin-top: 0.7rem; padding: 0.7rem; border-radius: 14px; border: 1px dashed #12a9c9; background: var(--bg-card-2); color: var(--text-main); font: inherit; font-weight: 700; cursor: pointer; direction: rtl; }
+  #mock-limit { margin-top: 0.8rem; text-align: center; }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const icons = ['<path d="M8 5l11 7-11 7z"/>', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', '<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>', '<path d="M4 6h16M12 6v13M8 19h8"/>', '<path d="M6 6l12 12M18 6L6 18"/>'];
+  document.querySelectorAll('#home-extra h3').forEach((t, i) => t.style.setProperty('--ic', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`)}")`));
+  const quarter = () => { const x = activeSubscription; return !!x && (x.plan ? x.plan === '3_months' : new Date(x.expires_at) - new Date(x.created_at) > 60 * 864e5); };
+  setInterval(() => document.body.classList.toggle('ai-open', $('ai-panel')?.hidden === false && !$('ai-float').hidden), 200);
+  // «اسأل مدادك» بعد الإجابة الغلط (ما عدا المحاكي وتحديد المستوى)
+  const offer = box => {
+    if (box.querySelector('.ask-midad')) return;
+    const text = box.innerText.trim().slice(0, 1200);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ask-midad'; b.textContent = 'ما فهمت السؤال؟ اسأل مِدادك!';
+    b.onclick = () => {
+      if (!quarter()) { b.textContent = 'مِدادك متاح في اشتراك 3 أشهر'; return; }
+      if ($('ai-panel').hidden) $('ai-fab').click();
+      $('ai-q').value = `ما فهمت هذا السؤال، اشرح لي الحل بإيجاز شديد في سطرين:\n${text}`;
+      $('ai-form').requestSubmit();
+    };
+    box.append(b);
+  };
+  document.addEventListener('change', e => { const set = e.target.closest('#tab-tajmee fieldset'); if (set) setTimeout(() => { if (set.querySelector('label.no')) offer(set); }, 0); });
+  document.addEventListener('click', e => {
+    const o = e.target.closest('#tab-bank .option-btn, #tab-mistakes .option-btn'); if (!o) return;
+    const box = o.closest('.card');
+    setTimeout(() => { if (o.classList.contains('wrong') && box.isConnected) offer(box); else box?.querySelector('.ask-midad')?.remove(); }, 60);
+  }, true);
+  // المحاكي: 10 محاولات لاشتراك الشهر، ولا نهائي لثلاثة أشهر
+  let used = 0;
+  const count = async () => {
+    if (!currentUser || !window.sb) return;
+    try { const r = await window.sb.from('mock_attempts').select('*').limit(50); used = (r.data || []).length; } catch (e) {}
+  };
+  setInterval(count, 5000); setTimeout(count, 800);
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#sx-start') || quarter() || used < 10) return;
+    e.stopPropagation(); e.preventDefault();
+    if (!$('mock-limit')) $('sx-start').insertAdjacentHTML('afterend', '<p id="mock-limit">خلصت محاولاتك العشر. اشتراك 3 أشهر محاولاته لا نهائية.</p>');
+  }, true);
+})();
+</script>
+<script>
+(() => { const help = document.getElementById('help-bottom'); document.querySelectorAll('.app-tab').forEach(t => { if (help && t.parentElement === help.parentElement) help.before(t); }); })();
 </script>
 </body>
 </html>
