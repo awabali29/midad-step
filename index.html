@@ -1890,6 +1890,7 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
 </style>
 <script>
 (() => {
+  try { if (!localStorage.getItem('midad_reset_v1')) { Object.keys(localStorage).filter(k => k.startsWith('midad_mist_')).forEach(k => localStorage.removeItem(k)); localStorage.setItem('midad_reset_v1', '1'); } } catch (e) {}
   const G = [['reading', '📖', 'القراءة Reading'], ['listening', '🎧', 'الاستماع Listening'], ['grammar', '✍️', 'القواعد Grammar']];
   const key = () => 'midad_mist_' + (currentUser?.id || 'guest');
   const load = () => { try { return JSON.parse(localStorage.getItem(key())) || []; } catch (e) { return []; } };
@@ -1912,9 +1913,9 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
       const q = load().filter(x => x.k === k), row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px'; box.append(row);
       btn(`${icon} ${name} (${q.length})`, row, 'option-btn', () => view(q, name)).disabled = !q.length;
-      btn('اختبرني', row, 'btn btn-primary', () => quiz(mix(q), 0)).disabled = !q.length;
+      btn('اختبرني', row, 'btn btn-primary', () => window.tjRun(mix(q))).disabled = !q.length;
     });
-    btn('اختبرني في كل المجلدات', box, 'btn btn-primary', () => quiz(mix(load()), 0));
+    btn('اختبرني في كل المجلدات', box, 'btn btn-primary', () => window.tjRun(mix(load())));
   }
   const listen = q => { if (!q.say && !q.url) return; const b = el('button', '▶ استمع', box, 'btn btn-ghost'); b.type = 'button'; b.onclick = () => { speechSynthesis.cancel(); if (q.url) return new Audio(q.url).play(); const u = new SpeechSynthesisUtterance(q.say); u.lang = 'en-US'; speechSynthesis.speak(u); }; };
   function view(list, name) {
@@ -2328,11 +2329,12 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   };
   const paint = () => {
     const spot = read('midad_spot_', null);
-    $('go-text').textContent = spot ? `التجميعات: ${names[values.indexOf(spot.sec)] || 'كل الأقسام'}، سؤال ${spot.i + 1}` : 'ابدأ أول سؤال في التجميعات.';
+    const tj = window.tjSpot?.();
+    $('go-text').textContent = tj ? `أنت في قسم ${tj.name} (القسم 1)، وقفت عند السؤال ${tj.n}${tj.done ? ' (سلّمته)' : ''}.` : 'ابدأ أول قسم في التجميعات.';
     const g = read('midad_goal_', {}), n = g.day === today() ? g.n : 0;
     $('goal-ring').textContent = `${Math.min(n, 20)}/20`;
     $('goal-ring').style.setProperty('--pct', `${Math.min(100, n * 5)}%`);
-    $('goal-text').textContent = n >= 20 ? 'كفو، خلصت هدف اليوم!' : 'حل 20 سؤال من البنوك.';
+    $('goal-text').textContent = n >= 20 ? 'كفو، خلصت هدف اليوم!' : 'حلّ 20 سؤالًا من التجميعات.';
     const w = weakest();
     const t = totals()[0];
     $('weak-text').textContent = w === null ? 'حدد مستواك أو حل كم سؤال عشان نعرف قسمك الأضعف.' : `${names[w]} — ${Math.round(t.r / t.n * 100)}% صح`;
@@ -2342,21 +2344,29 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
     $('miss-text').textContent = miss ? `عندك ${miss} في مجلد الأخطاء.` : 'ما عندك أخطاء للحين.';
     $('miss-btn').disabled = !miss;
   };
-  $('go-btn').onclick = () => {
-    const spot = read('midad_spot_', null);
-    if (spot) { $('filter-section').value = spot.sec; bankIndex = spot.i + (spot.done ? 1 : 0); renderBankQuestion(); }
-    open('bank');
-  };
+  $('go-btn').onclick = () => window.tjResume();
   window.midadSpot = done => write('midad_spot_', { sec: $('filter-section').value, i: bankIndex, done: !!done });
   const draw = renderBankQuestion;
   renderBankQuestion = (...a) => { draw(...a); if ($('bk-old')?.offsetParent) window.midadSpot(false); };
   $('weak-btn').onclick = () => {
     const w = weakest();
     if (w === null) return $('pt-open')?.click();
-    $('filter-section').value = values[w]; renderBankQuestion(); open('bank');
+    window.tjOpen(['l', 'r', 'g'][w]);
   };
   $('word-say').onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(word()[0]); u.lang = 'en-US'; speechSynthesis.speak(u); };
   $('miss-btn').onclick = () => open('mistakes');
+  window.midadGoal = k => { const g = read('midad_goal_', {}); write('midad_goal_', { day: today(), n: (g.day === today() ? g.n : 0) + k }); paint(); };
+  // دعاء وتحفيز اليوم
+  box.insertAdjacentHTML('beforeend', '<div class="card"><h3>نفحة اليوم</h3><p id="daily-dua"></p><p class="muted" id="daily-push"></p></div>');
+  const DUA = ['ربِّ زدني علمًا', 'اللهم لا سهل إلا ما جعلته سهلًا', 'ربِّ اشرح لي صدري ويسّر لي أمري', 'اللهم انفعني بما علمتني وعلمني ما ينفعني', 'اللهم إني أسألك علمًا نافعًا', 'اللهم وفقني وسدّدني', 'حسبي الله، عليه توكلت'];
+  const PUSH = ['قليل دائم خير من كثير منقطع.', 'كل سؤال تحله يقربك من هدفك.', 'ابدأ بعشر دقائق، والباقي يجي.', 'غلطة اليوم هي درجة الغد.', 'أنت أقرب مما تتوقع.'];
+  const daily = () => { const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); $('daily-dua').textContent = DUA[d % DUA.length]; $('daily-push').textContent = PUSH[d % PUSH.length]; };
+  daily(); setInterval(daily, 60000);
+  // تشجيع عند السكون في الرئيسية
+  let seen = Date.now(), told = false;
+  ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, () => { seen = Date.now(); told = false; }, { passive: true, capture: true }));
+  const NUDGE = ['وينك؟ سؤال واحد بس ونبدأ 😄', 'خلّنا نحل كم سؤال، أنا معك 💪', 'هدف اليوم ينتظرك 🎯', 'لو محتار من وين تبدأ، جرّب قسمك الأضعف 🌱'];
+  setInterval(() => { if (told || document.hidden || !dash.offsetParent || Date.now() - seen < 90000) return; told = true; window.midadSay?.(NUDGE[Math.random() * NUDGE.length | 0], [['كمّل', () => window.tjResume()]]); }, 5000);
   // كل إجابة في البنك تنحسب في هدف اليوم
   document.addEventListener('click', e => {
     if (!e.target.closest('#tab-bank, #tab-mistakes')) return;
@@ -2413,8 +2423,8 @@ const pick=a=>a[Math.random()*a.length|0];
 const base=window.noteMistake;
 window.noteMistake=(q,wrong)=>{base?.(q,wrong);
  if(wrong){bad++;good=0}else{good++;bad=0}
- if(good>=3){good=0;show(pick(['كفو! ثلاث صح ورا بعض 👏','ما شاء الله عليك، ماشي صح 🔥','أداء رهيب، كمّل على كذا 🌴']))}
- else if(bad>=2&&Date.now()-last>=45000){bad=0;show(pick(['عادي، الغلط جزء من التعلم. خذها على مهلك 💪','لا يهمك، راجع الشرح وبتضبط معك','قريب مرة! ركّز في السؤال الجاي']))}
+ if(good>=3){good=0;show(pick(['كفو! ثلاث إجابات صحيحة ورا بعض 👏','ما شاء الله، ماشي صح 🔥','أداء رائع، استمر 🌴','تركيزك عالي اليوم ✨','ثلاثية ممتازة! 🎯']))}
+ else if(bad>=2&&Date.now()-last>=45000){bad=0;show(pick(['الغلط جزء من التعلم، خذ راحتك 💪','لا يهمك، راجع الشرح وبتتضح لك','ركّز في السؤال الجاي، أنت قدّها','اقرأ السؤال على مهلك 🌱']))}
 };
 const app=document.getElementById('app-view');
 const hello=()=>{if(!app.classList.contains('active'))return;
@@ -2422,7 +2432,7 @@ const hello=()=>{if(!app.classList.contains('active'))return;
  const n=(currentUser?.user_metadata?.full_name||'').split(' ')[0];
  const done=currentUser?.user_metadata?.placement?.done||[];
   const level=()=>{const p=document.getElementById('pt-open');if(p&&!p.hidden)p.click();else switchAppTab('bank')};
-  const bank=w=>()=>{if(w!==null){document.getElementById('filter-section').value=['Listening','Reading','Grammar'][w];renderBankQuestion()}switchAppTab('bank')};
+  const bank=w=>()=>window.tjOpen(['l','r','g'][w]);
   const mock=()=>switchAppTab('mock'),mistakes=()=>document.querySelector('#app-nav [data-tab="mistakes"]').click();
   let miss=0;try{miss=(JSON.parse(localStorage.getItem('midad_mist_'+currentUser.id))||[]).length}catch(e){}
   const end=activeSubscription?.expires_at,days=end?Math.ceil((new Date(end)-Date.now())/864e5):null;
@@ -2435,7 +2445,7 @@ const hello=()=>{if(!app.classList.contains('active'))return;
   else if(pct>=75){msg=`مستواك ${lv} 👏 أقترح تجرب محاكي كامل.`;first=['ابدأ المحاكي',mock]}
   else{msg=`مستواك ${lv}، وأقترح نبدأ بقسم ${['الاستماع','القراءة','القواعد'][weak]} لأنه أضعف قسم عندك.`;first=['يلا نتدرب',bank(weak)]}
   const note=days!==null&&days>0&&days<=7?` (باقي على اشتراكك ${days===1?'يوم':days===2?'يومين':days+' أيام'})`:'';
-  show(`حيّاك الله ${n}! ${msg}${note}`,[first,['البنوك',()=>document.querySelector('#app-nav [data-tab="bank"]').click()]])};
+  show(`${pick(['حيّاك الله','أهلًا','نوّرت','يا هلا'])} ${n}! ${msg}${note}`,[first,['البنوك',()=>document.querySelector('#app-nav [data-tab="bank"]').click()]])};
 const forget=()=>{try{sessionStorage.removeItem('midad_hello')}catch(e){}};
 window.sb?.auth?.onAuthStateChange?.(ev=>{if(ev==='SIGNED_OUT')forget()});
 new MutationObserver(()=>{if(!app.classList.contains('active')&&!currentUser){forget();hide()}}).observe(app,{attributes:true,attributeFilter:['class']});
@@ -2671,47 +2681,70 @@ if(app.classList.contains('active'))top();
     tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" data-home>↩ رجوع</button><h3>تجميعات ${NAMES[s][1]}</h3><div class="tj-list">${Array.from({ length: 10 }, (_, i) => `<button type="button" class="btn" data-set="${i}" ${i ? 'disabled' : ''}>القسم ${i + 1}<small>${i ? 'قريباً' : '10 أسئلة'}</small></button>`).join('')}</div></div>`;
   };
   let Q = [], cur = 0, ans = [], done = false;
-  const speak = g => { stop(); const u = new SpeechSynthesisUtterance(SETS.l[g][0]); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); };
+  const speak = i => { stop(); const x = Q[i]; if (x.url) return new Audio(x.url).play(); const u = new SpeechSynthesisUtterance(x.text); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u); };
   const mkey = () => 'midad_mist_' + (currentUser?.id || 'guest');
   const mload = () => { try { return JSON.parse(localStorage.getItem(mkey())) || []; } catch (e) { return []; } };
-  const promptOf = x => sec !== 'l' && x.text ? x.text + '\n\n' + x.q : x.q;
+  const promptOf = x => x.key ? x.key : x.kind !== 'l' && x.text ? x.text + '\n\n' + x.q : x.q;
   const saved = x => mload().some(m => m.prompt === promptOf(x));
   const toggle = () => {
     const x = Q[cur], p = promptOf(x), rest = mload().filter(m => m.prompt !== p);
-    if (!saved(x)) rest.push({ prompt: p, options: x.o.map(o => o[0]), a: x.o.findIndex(o => o[1] === 0), say: sec === 'l' ? x.text : undefined, k: NAMES[sec][0].toLowerCase() });
+    if (!saved(x)) rest.push({ prompt: p, options: x.o.map(o => o[0]), a: x.o.findIndex(o => o[1] === 0), say: x.kind === 'l' ? x.text : undefined, url: x.url, sk: x.skill, k: NAMES[x.kind][0].toLowerCase() });
     try { localStorage.setItem(mkey(), JSON.stringify(rest)); } catch (e) {}
   };
   const SKILLS = {
     l: 'الأوقات,الأماكن,التفاصيل,التفاصيل,الأرقام,المواعيد,الفكرة الرئيسية,السبب والنتيجة,النصيحة المذكورة,التفاصيل'.split(','),
     r: 'الفكرة الرئيسية,التفاصيل,الاستنتاج,معاني المفردات,الاستنتاج,الفكرة الرئيسية,التفاصيل,التفاصيل,الأرقام,معاني المفردات'.split(','),
-    g: 'المضارع البسيط,الماضي المستمر,المبني للمجهول,الجمل الشرطية,صيغة ing بعد حروف الجر,المضارع التام,ضمائر الوصل,صيغ التفضيل,الأفعال الناقصة,أدوات الكمية'.split(',')
+    g: 'المضارع البسيط,الماضي المستمر,المبني للمجهول,الجمل الشرطية,صيغة ing بعد حروف الجر,المضارع التام,الأسماء الموصولة,صيغ التفضيل,الأفعال الناقصة,أدوات الكمية'.split(',')
   };
   const coach = () => {
     const bad = Q.map((x, i) => ans[i] === 0 ? '' : SKILLS[sec][i]).filter(Boolean);
     const n = Q.length - bad.length, count = {};
     bad.forEach(k => count[k] = (count[k] || 0) + 1);
     const weak = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 3).join('، ');
-    const mood = !bad.length ? 'كفو! درجة كاملة 🏆' : n >= 8 ? `ممتاز! ${n} من ${Q.length} 🔥` : n >= 5 ? `شغلك طيب، ${n} من ${Q.length} 💪` : `لا تشيل هم، ${n} من ${Q.length} بداية نبني عليها 🌱`;
-    window.midadSay?.(mood + (weak ? ` طوّر: ${weak}.` : ' جرّب قسم ثاني وحافظ على مستواك.'),
+    const mood = any(!bad.length ? ['درجة كاملة، ما شاء الله عليك! 🏆', 'ولا غلطة! أداء يرفع الرأس 🌟', 'أتقنت هذا القسم بامتياز 👏']
+      : n >= 8 ? ['ممتاز، قرّبت من الدرجة الكاملة 🔥', 'أداء قوي جدًا، باقي لك خطوة 💫', 'شغل مرتب، استمر عليه 👏']
+      : n >= 5 ? ['بداية طيبة، وتقدر تعلّي أكثر 💪', 'أنت على الطريق الصحيح 🌴', 'مستواك يتحسن مع كل محاولة ✨']
+      : ['لا تشيل هم، كل غلطة تعلمك شيئًا 🌱', 'المهم إنك حاولت، والجاي أحسن 🤍', 'خطوة خطوة وبتوصل بإذن الله 🚀']);
+    line = mood;
+    window.midadSay?.(mood + (weak ? ` ${any(['ركّز على', 'راجع', 'تحتاج تقوّي'])}: ${weak}.` : ` ${any(['جرّب قسمًا ثانيًا.', 'حافظ على هذا المستوى.'])}`),
       [bad.length ? ['أخطائي', () => document.querySelector('#app-nav [data-tab="mistakes"]').click()] : ['تمام', () => {}]]);
   };
+  let folder = [];
+  const KIND = { listening: 'l', reading: 'r', grammar: 'g' };
+  window.tjRun = list => {
+    folder = list; sec = 'm';
+    Q = list.map((m, i) => {
+      const kind = KIND[m.k] || 'g', cut = m.prompt.lastIndexOf(kind === 'r' && m.prompt.includes('\n\n') ? '\n\n' : '\n');
+      const split = kind !== 'l' && cut > 0;
+      return { kind, g: i, q: split ? m.prompt.slice(cut).trim() : m.prompt, text: kind === 'l' ? m.say || '' : split ? m.prompt.slice(0, cut) : '', url: m.url, key: m.prompt,
+        skill: m.sk || { l: 'الاستماع', r: 'القراءة', g: 'القواعد' }[kind], o: m.options.map((t, j) => [t, j === m.a ? 0 : j + 1]) };
+    });
+    cur = 0; ans = []; done = false; switchAppTab('tajmee'); show(); scrollTo(0, 0);
+  };
+  const spotKey = () => 'midad_tj_' + (currentUser?.id || 'guest');
+  const readSpot = () => { try { return JSON.parse(localStorage.getItem(spotKey())); } catch (e) { return null; } };
+  window.tjSpot = () => { const p = readSpot(); return p && { name: NAMES[p.sec][1], n: p.cur + 1, done: p.done }; };
+  window.tjOpen = s => { switchAppTab('tajmee'); if (s) list(s); else home(); scrollTo(0, 0); };
+  window.tjResume = () => { const p = readSpot(); if (!p) return window.tjOpen(); ({ sec, Q, cur, done } = p); ans = p.ans.map(v => v ?? undefined); switchAppTab('tajmee'); show(); scrollTo(0, 0); };
   const quiz = () => {
+    if (sec === 'm') return window.tjRun(folder);
     Q = SETS[sec].flatMap(([text, qs], g) => qs.map(line => {
       const [q, ...o] = line.split('|');
-      return { q, g, text, o: o.map((x, j) => [x, j]).sort(() => Math.random() - 0.5) };
+      return { q, g, text, kind: sec, o: o.map((x, j) => [x, j]).sort(() => Math.random() - 0.5) };
     }));
+    Q.forEach((x, i) => x.skill = SKILLS[sec][i]);
     cur = 0; ans = []; done = false; show(); scrollTo(0, 0);
   };
-  const cheer = () => {
-    const wrong = Q.filter((x, i) => ans[i] !== 0).length;
-    return wrong === 0 ? 'كفو! جبتها كاملة، استمر على هالمستوى.' : wrong >= 2 ? `لا يهمك، غلطت في ${wrong} وكل غلطة تعلمك. راجعها وبتجيبها المرة الجاية.` : 'ممتاز! غلطة وحدة بس، قربت من الكاملة.';
-  };
+  const any = l => l[Math.random() * l.length | 0];
+  let line = '';
+  const cheer = () => line;
   const show = () => {
     stop();
     const x = Q[cur], left = Q.length - ans.filter(v => v !== undefined).length;
-    const head = sec === 'l' ? `<p class="tj-play"><button type="button" class="btn" data-play="${x.g}">▶ تشغيل المقطع ${x.g + 1}</button> <button type="button" class="btn btn-ghost" data-stop>■ إيقاف</button></p>${done ? `<p class="tj-text" dir="ltr">${x.text}</p>` : ''}` : x.text ? `<div class="tj-text tj-passage" dir="ltr">${x.text}</div>` : '';
+    const head = x.kind === 'l' ? `<p class="tj-play"><button type="button" class="btn" data-play="${cur}">▶ تشغيل المقطع</button> <button type="button" class="btn btn-ghost" data-stop>■ إيقاف</button></p>${done ? `<p class="tj-text" dir="ltr">${x.text}</p>` : ''}` : x.text ? `<div class="tj-text tj-passage" dir="ltr">${x.text}</div>` : '';
     const note = done ? '' : cur === Math.floor(Q.length / 2) ? 'وصلت النص، كمّل يا بطل!' : left === 0 ? 'خلصتها كلها، سلّم وشوف نتيجتك.' : '';
-    tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" data-s="${sec}">↩ رجوع</button><h3>${NAMES[sec][1]}: القسم 1</h3>
+    if (sec !== 'm') try { localStorage.setItem(spotKey(), JSON.stringify({ sec, Q, cur, ans, done })); } catch (e) {}
+    tab.innerHTML = `<div class="card"><button type="button" class="btn btn-ghost" ${sec === 'm' ? 'data-mback' : `data-s="${sec}"`}>↩ رجوع</button><h3>${sec === 'm' ? 'اختبار مجلد الأخطاء' : NAMES[sec][1] + ': القسم 1'}</h3>
       ${done ? `<div class="tj-score"><strong>${Q.filter((y, i) => ans[i] === 0).length} من ${Q.length}</strong><p>${cheer()}</p></div>` : ''}
       <div class="tj-dots" dir="ltr">${Q.map((y, i) => `<button type="button" data-q="${i}" class="${i === cur ? 'cur ' : ''}${done ? (ans[i] === 0 ? 'ok' : 'no') : ans[i] !== undefined ? 'set' : ''}">${i + 1}</button>`).join('')}</div>
       ${head}<div class="tj-q" dir="ltr"><div class="tj-top"><p class="tj-title">${x.q}</p><button type="button" class="tj-save${saved(x) ? ' on' : ''}" data-save aria-label="إضافة إلى مجلد الأخطاء" title="إضافة إلى مجلد الأخطاء" aria-pressed="${saved(x)}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6"/></svg></button></div>${x.o.map(([t, j], n) => `<button type="button" class="tj-opt ${done ? (j === 0 ? 'ok' : ans[cur] === j ? 'no' : '') : ans[cur] === j ? 'set' : ''}" data-a="${j}" ${done ? 'disabled' : ''}><b>${'ABCD'[n]}</b><span>${t}</span></button>`).join('')}</div>
@@ -2723,7 +2756,8 @@ if(app.classList.contains('active'))top();
   tab.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.classList.contains('ask-midad')) return;
     const d = b.dataset;
-    if (d.s) list(d.s);
+    if (d.mback !== undefined) { stop(); document.querySelector('#app-nav [data-tab="mistakes"]').click(); }
+    else if (d.s) list(d.s);
     else if (d.home !== undefined) home();
     else if (d.set !== undefined) quiz();
     else if (d.save !== undefined) { toggle(); show(); }
@@ -2735,7 +2769,11 @@ if(app.classList.contains('active'))top();
     else if (d.submit !== undefined) {
       const miss = Q.findIndex((x, i) => ans[i] === undefined);
       if (miss >= 0) { cur = miss; show(); tab.querySelector('.tj-note').textContent = 'جاوب على كل الأسئلة قبل التسليم.'; return; }
-      done = true; cur = Math.max(0, Q.findIndex((x, i) => ans[i] !== 0)); show(); scrollTo(0, 0); coach();
+      done = true; line = ''; cur = Math.max(0, Q.findIndex((x, i) => ans[i] !== 0));
+      if (sec === 'm') { const right = Q.filter((x, i) => ans[i] === 0).map(x => x.key); try { localStorage.setItem(mkey(), JSON.stringify(mload().filter(m => !right.includes(m.prompt)))); } catch (e) {} }
+      Q.forEach((x, i) => window.midadStat?.(NAMES[x.kind][0], ans[i] === 0));
+      window.midadGoal?.(Q.length);
+      coach(); show(); scrollTo(0, 0);
     }
   });
   nav.querySelector('[data-tab="tajmee"]').onclick = () => { home(); switchAppTab('tajmee'); scrollTo(0, 0); };
@@ -2775,7 +2813,7 @@ if(app.classList.contains('active'))top();
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const icons = ['<path d="M8 5l11 7-11 7z"/>', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', '<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>', '<path d="M4 6h16M12 6v13M8 19h8"/>', '<path d="M6 6l12 12M18 6L6 18"/>'];
+  const icons = ['<path d="M8 5l11 7-11 7z"/>', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', '<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>', '<path d="M4 6h16M12 6v13M8 19h8"/>', '<path d="M6 6l12 12M18 6L6 18"/>', '<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10zM17 3v4M15 5h4"/>'];
   document.querySelectorAll('#home-extra h3').forEach((t, i) => t.style.setProperty('--ic', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</svg>`)}")`));
   const quarter = () => { const x = activeSubscription; return !!x && (x.plan ? x.plan === '3_months' : new Date(x.expires_at) - new Date(x.created_at) > 60 * 864e5); };
   setInterval(() => document.body.classList.toggle('ai-open', $('ai-panel')?.hidden === false && !$('ai-float').hidden), 200);
