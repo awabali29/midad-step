@@ -695,7 +695,7 @@ save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overf
     const range = items.length > 1 ? `${items[0].n + 1} - ${items[items.length - 1].n + 1}` : items[0].n + 1;
     sx.innerHTML = `<header><div class="sx-l"><img src="data:image/png;base64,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" alt="مِداد" style="height:44px"><button id="sx-min" aria-label="Hide timer">⊖</button></div><b dir="rtl">اختبار STEP المحاكي</b><div class="sx-r"><b id="sx-time">◷ Time Remaining <span id="sx-t"></span></b><small>Question ${range} of ${total}</small></div></header>
     <div class="sx-sub"><span>${NAMES[st.sec]} · ${st.sec + 1}/6</span><label>Font Size: <select id="sx-font">${[14,16,18,20].map(v => `<option ${v === size ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
-    <main style="font-size:${size}px">${listening || q.t ? `<div>${listening ? `<div class="sx-player"><button id="sx-play" ${used ? 'disabled' : ''} aria-label="Play once">▶</button><span id="sx-pos">${used ? 'Played' : '0:00'}</span><progress id="sx-bar" max="1" value="${used ? 1 : 0}"></progress><span>🔊</span></div>` : esc(q.t)}</div>` : ''}
+    <main style="font-size:${size}px">${listening || q.t ? `<div>${listening ? `<div class="sx-player"><button id="sx-play" ${used ? 'disabled' : ''} aria-label="Play once">▶</button><span id="sx-pos">${used ? 'Played' : '0:00'}</span><progress id="sx-bar" max="1" value="${used ? 1 : 0}"></progress><span class="sx-vol">🔊<input type="range" id="sx-vol" min="0" max="1" step="0.1" value="${window.sxVol ?? 1}" aria-label="مستوى الصوت"></span></div>` : esc(q.t)}</div>` : ''}
     <div>${items.map(({q, n}) => `<section><small dir="rtl">سؤال ${n + 1}</small><p>${esc(q.q)}</p>${q.o.map((o, i) => `<label><input type="radio" name="q${n}" data-n="${n}" value="${i}" ${st.ans[st.sec + '-' + n] === i ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</section>`).join('')}</div></main>
     <footer><div>${st.i ? '<button id="sx-prev">‹ Previous</button>' : ''}<button id="sx-next">${last ? 'Submit section' : 'Next ›'}</button></div><button id="sx-help">Equations | ?</button></footer>`;
     sx.querySelector('footer').insertAdjacentHTML('afterbegin', '<button type="button" id="sx-quit" dir="rtl">✕ خروج</button>');
@@ -713,6 +713,7 @@ save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overf
       speechSynthesis.cancel(); audio?.pause();
       return nextSection(st.sec + 1);
     };
+    if ($('sx-vol')) $('sx-vol').oninput = e => { window.sxVol = Number(e.target.value); if (audio) audio.volume = window.sxVol; };
     if ($('sx-play')) $('sx-play').onclick = () => {
       st.played[clip] = 1; save();
       const btn = $('sx-play'), pos = $('sx-pos'), bar = $('sx-bar'), t0 = Date.now();
@@ -721,11 +722,11 @@ save(); sx.classList.remove('res'); sx.hidden = false; document.body.style.overf
       const end = () => { clearInterval(iv); btn.className = ''; btn.textContent = 'انتهى'; };
       const show = (c, d) => { pos.textContent = mmss(c) + ' / ' + mmss(d || 0); bar.value = d ? Math.min(1, c / d) : 0; };
       if (q.url) {
-        audio = new Audio(q.url);
+        audio = new Audio(q.url); audio.volume = window.sxVol ?? 1;
         audio.ontimeupdate = () => show(audio.currentTime, audio.duration);
         audio.onended = end; audio.play();
       } else {
-        const u = new SpeechSynthesisUtterance(q.t), d = q.t.split(/\s+/).length / 2.5; u.lang = 'en-US';
+        const u = new SpeechSynthesisUtterance(q.t), d = q.t.split(/\s+/).length / 2.5; u.lang = 'en-US'; u.volume = window.sxVol ?? 1;
         iv = setInterval(() => { if (!btn.isConnected) return clearInterval(iv); const c = (Date.now() - t0) / 1000; show(c, Math.max(c, d)); }, 250);
         u.onend = () => { show((Date.now() - t0) / 1000, (Date.now() - t0) / 1000); end(); };
         speechSynthesis.speak(u);
@@ -968,24 +969,49 @@ document.querySelector('[data-tab="mock"]').addEventListener('click', history_);
     };
 
     window.askCode = email => {
-      document.getElementById('otp-box')?.remove();
-      const msg = document.getElementById('auth-msg'), box = document.createElement('div');
-      msg.className = 'msg-box msg-ok';
-      box.id = 'otp-box'; box.dir = 'rtl';
-      box.innerHTML = '<input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="رمز التحقق" aria-label="رمز التحقق" style="width:100%;text-align:center;font-size:1.5rem;letter-spacing:.3em;padding:.7rem;margin:.6rem 0;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-card);color:var(--text-main)"><button type="button" class="btn btn-primary" id="otp-ok" style="width:100%">تأكيد الرمز</button><button type="button" class="btn btn-ghost" id="otp-again" style="width:100%;margin-top:.4rem">إعادة إرسال الرمز</button>';
-      msg.after(box);
-      const say = (t, ok) => { msg.className = 'msg-box ' + (ok ? 'msg-ok' : 'msg-err'); msg.textContent = t; };
-      box.querySelector('#otp-ok').onclick = async () => {
-        const token = box.querySelector('#otp-code').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
-        if (token.length < 6) return say('اكتب الرمز كامل.');
-        const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) return say('الرمز غير صحيح أو انتهت صلاحيته.');
-        box.remove(); say('تم تأكيد حسابك.', true); closeAuthModal(); await syncSession();
+      document.getElementById('otp-screen')?.remove();
+      closeAuthModal();
+      const s = document.createElement('div');
+      s.id = 'otp-screen'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'رمز التحقق');
+      s.innerHTML = `<div class="otp-card"><h2>رمز التحقق</h2><p class="muted">اكتب الرمز اللي وصلك على<br><bdi id="otp-mail"></bdi></p><div class="otp-row" dir="ltr">${'<input inputmode="numeric" maxlength="1" aria-label="رقم">'.repeat(6)}</div><p id="otp-msg" role="status"></p><button type="button" class="btn btn-primary" id="otp-ok">تأكيد</button><button type="button" class="btn btn-ghost" id="otp-again">أرسل رمز جديد</button><button type="button" class="btn btn-ghost" id="otp-back">رجوع</button></div>`;
+      document.body.appendChild(s);
+      s.querySelector('#otp-mail').textContent = email;
+      const boxes = [...s.querySelectorAll('input')], msg = s.querySelector('#otp-msg');
+      const digits = v => v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
+      const code = () => boxes.map(x => x.value).join('');
+      let busy = false;
+      const check = async () => {
+        if (busy) return;
+        if (code().length < 6) { msg.textContent = 'اكتب الأرقام الستة كلها.'; return; }
+        busy = true; msg.textContent = 'جاري التأكيد...';
+        const { error } = await sb.auth.verifyOtp({ email, token: code(), type: 'email' });
+        busy = false;
+        if (error) { msg.textContent = 'الرمز غير صحيح أو انتهت صلاحيته.'; boxes.forEach(x => { x.value = ''; }); boxes[0].focus(); return; }
+        s.remove(); await syncSession();
+        if (activeSubscription) switchAppTab('dashboard');
+        scrollTo(0, 0);
       };
-      box.querySelector('#otp-again').onclick = async () => {
+      const fill = (i, v) => {
+        const d = digits(v);
+        if (!d) { boxes[i].value = ''; return; }
+        [...d.slice(0, 6 - i)].forEach((c, n) => { boxes[i + n].value = c; });
+        boxes[Math.min(5, i + d.length)].focus();
+        if (code().length === 6) check();
+      };
+      boxes.forEach((x, i) => {
+        x.oninput = () => fill(i, x.value);
+        x.onpaste = e => { e.preventDefault(); fill(0, e.clipboardData.getData('text')); };
+        x.onkeydown = e => { if (e.key === 'Backspace' && !x.value && i) boxes[i - 1].focus(); };
+        x.onfocus = () => x.select();
+      });
+      boxes[0].autocomplete = 'one-time-code'; boxes[0].maxLength = 6;
+      s.querySelector('#otp-ok').onclick = check;
+      s.querySelector('#otp-back').onclick = () => { s.remove(); openAuthModal(); };
+      s.querySelector('#otp-again').onclick = async () => {
         const { error } = await sb.auth.resend({ type: 'signup', email });
-        say(error ? 'انتظر دقيقة ثم جرّب مرة ثانية.' : 'أرسلنا رمزًا جديدًا.', !error);
+        msg.textContent = error ? 'انتظر دقيقة ثم جرّب مرة ثانية.' : 'أرسلنا رمز جديد.';
       };
+      boxes[0].focus();
     };
 
     async function handleAuthSubmit(e) {
@@ -1449,7 +1475,7 @@ document.getElementById('bank-explanation').textContent = `الشرح: ${q.expla
       <label for="pf-name">الاسم</label><input id="pf-name" autocomplete="name" required />
       <label for="pf-gender">الجنس</label>
       <select id="pf-gender" required><option value="">اختر</option><option>ذكر</option><option>أنثى</option></select>
-      <label for="pf-phone">رقم الجوال</label><input id="pf-phone" type="tel" dir="ltr" autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" title="10 أرقام" placeholder="05XXXXXXXX" oninput="this.value=this.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,10)" required />
+      <label for="pf-phone">رقم الجوال</label><input id="pf-phone" type="tel" dir="ltr" autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="05[03-9][0-9]{7}" title="رقم جوال سعودي من 10 أرقام يبدأ بـ 05" placeholder="05XXXXXXXX" oninput="this.value=this.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,10)" required />
       <button class="btn btn-primary" type="submit">حفظ</button>
       
       <p class="msg-box msg-err" id="pf-msg"></p>
@@ -1876,7 +1902,7 @@ if (sb) sb.auth.onAuthStateChange((_e, s) => {
   setInterval(() => {
     const test = document.getElementById('pt-wrap');
     const sim = document.getElementById('sx'), onMock = document.querySelector('#app-nav .nav-btn.active')?.dataset.tab === 'mock';
-    document.getElementById('ai-float').hidden = !document.getElementById('app-view').classList.contains('active') || (test && !test.hidden) || onMock || !!(sim && !sim.hidden);
+    document.getElementById('ai-float').hidden = !document.getElementById('app-view').classList.contains('active') || (test && !test.hidden) || !!(sim && !sim.hidden);
   }, 300);
   const history_ = [];
   const studentInfo = () => {
@@ -2180,7 +2206,7 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
     if ($('pen') || !img || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
     const r = img.getBoundingClientRect(), pen = document.createElement('div');
     pen.id = 'pen'; pen.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    pen.innerHTML = '<svg class="quill" viewBox="0 0 200 220"><mask id="qm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="220"><rect width="200" height="220" fill="#fff"/><path d="M58 168C54 128 132 132 141 82" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round"/></mask><g mask="url(#qm)"><path d="M75.5 220V46H82V220ZM89.5 220V46H123.5V220Z"/><path d="M75.5 37V30C75.5 2 123.5 2 123.5 30V37Z"/></g><path d="M58 172C50 126 128 134 141 82C152 134 76 134 58 172Z"/></svg>';
+    pen.innerHTML = '<svg class="quill" viewBox="0 0 200 220"><mask id="qm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="220"><rect width="200" height="220" fill="#fff"/><path d="M58 168C54 128 132 132 141 82" fill="none" stroke="#000" stroke-width="17" stroke-linecap="round"/></mask><g mask="url(#qm)"><path d="M75 46H82V206L83 220H76L75 206ZM89 46H124V206L123.3 220H90L89 206Z"/><path d="M75 37V30C75 2 124 2 124 30V37Z"/></g><path d="M58 172C50 126 128 134 141 82C152 134 76 134 58 172Z"/></svg>';
     pen.appendChild(img.cloneNode()).style.cssText = 'width:100%;height:100%;object-fit:contain';
     document.body.appendChild(pen); badge.style.visibility = 'hidden';
     const t = { duration: 900, easing: 'ease-in-out' };
@@ -2216,11 +2242,11 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   const M = ['كل دقيقة تذاكرها تكبر نخلتك', 'خطوة صغيرة اليوم، درجة أعلى بكرة', 'استمر، أنت ماشي صح', 'ركّز على قسم واحد وبتلاحظ الفرق', 'تعبك اليوم تحصده يوم الاختبار', 'شوية شوية تصل', 'خذ نفس، وكمّل على مهلك', 'مراجعة الأخطاء نص الطريق'];
   let i = Math.floor(Math.random() * M.length);
   msg.textContent = M[i];
-  setInterval(() => { msg.style.opacity = 0; setTimeout(() => { msg.textContent = M[++i % M.length]; msg.style.opacity = 1; }, 600); }, 120000);
+  setInterval(() => { msg.style.opacity = 0; setTimeout(() => { msg.textContent = M[++i % M.length]; msg.style.opacity = 1; }, 600); }, 20000);
 })();
 </script>
 <style>
-  #pen svg.quill { left: 50%; width: 100%; height: 110%; bottom: 94%; fill: #fff; }
+  #pen svg.quill { left: 50%; width: 100%; height: 110%; bottom: 89%; fill: #fff; }
   [data-theme="light"] #pen svg.quill { fill: #243b89; }
 </style>
 <style>
@@ -2411,7 +2437,9 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   const DUA = ['ربِّ زدني علمًا', 'اللهم لا سهل إلا ما جعلته سهلًا', 'ربِّ اشرح لي صدري ويسّر لي أمري', 'اللهم انفعني بما علمتني وعلمني ما ينفعني', 'اللهم إني أسألك علمًا نافعًا', 'اللهم وفقني وسدّدني', 'حسبي الله، عليه توكلت'];
   const PUSH = ['خطوة اليوم تختصر عليك طريق الغد.', 'ما تحتاج تكون كامل، تحتاج تستمر.', 'تعبك اليوم فرحة يوم النتيجة.', 'اللي يزرع كل يوم، يحصد وقت الاختبار.', 'درجتك اللي تتمناها تبدأ من سؤال.'];
   const daily = () => { const d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); $('daily-dua').textContent = DUA[d % DUA.length]; $('daily-push').textContent = PUSH[d % PUSH.length]; };
-  daily(); setInterval(daily, 60000);
+  daily();
+  let turn = 0;
+  setInterval(() => { turn++; const a = $('daily-dua'), b = $('daily-push'); a.textContent = DUA[turn % DUA.length]; b.textContent = PUSH[turn % PUSH.length]; }, 20000);
   // تشجيع عند السكون في الرئيسية
   let seen = Date.now(), told = false;
   ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, () => { seen = Date.now(); told = false; }, { passive: true, capture: true }));
@@ -2723,7 +2751,7 @@ if(app.classList.contains('active'))top();
   const NAMES = { r: ['Reading', 'القراءة', '#55217f', '<path d="M3 5c4-2 7 0 9 1 2-1 5-3 9-1v14c-4-2-7 0-9 1-2-1-5-3-9-1zM12 6v14"/>'], l: ['Listening', 'الاستماع', '#6b5ea8', '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>'], g: ['Grammar', 'القواعد', '#233a86', '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3M13 20h7"/>'] };
   const tab = document.getElementById('tab-tajmee');
   let sec = null;
-  const stop = () => window.hush();
+  const stop = () => window.hush?.();
   const home = () => {
     stop(); sec = null;
     tab.innerHTML = `<div class="card"><h3>التجميعات</h3><p class="muted">أسئلة تدريبية على نمط STEP.</p><div class="tj-pick">${['r', 'g', 'l'].map(k => [k, NAMES[k]]).map(([k, [en, ar, c, icon]]) => `<button type="button" data-s="${k}" style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${en}<small>${ar}</small></button>`).join('')}</div></div>`;
@@ -2953,6 +2981,31 @@ if(app.classList.contains('active'))top();
   window.midadHasAI = () => { const x = activeSubscription; return !!(currentUser && x && (x.plan ? x.plan === '3_months' : new Date(x.expires_at) - new Date(x.created_at) > 60 * 864e5)); };
   const set = () => { const ok = window.midadHasAI(); document.body.classList.toggle('has-ai', ok); if (!ok) window.midadHide?.(); };
   set(); setInterval(set, 300);
+})();
+</script>
+<style>
+  #otp-screen { position: fixed; inset: 0; z-index: 5000; background: var(--bg-dark); display: grid; place-items: center; padding: 1rem; overflow: auto; }
+  .otp-card { width: min(400px, 100%); text-align: center; display: grid; gap: 0.8rem; }
+  .otp-row { display: flex; justify-content: center; gap: 8px; margin: 0.8rem 0; }
+  .otp-row input { width: 46px; height: 58px; padding: 0; text-align: center; font-size: 1.6rem; font-weight: 800; border-radius: 14px; border: 2px solid var(--border-soft); background: var(--bg-card); color: var(--text-main); }
+  .otp-row input:focus { border-color: #12a9c9; outline: none; }
+  .sx-vol { display: flex; align-items: center; gap: 4px; } #sx #sx-vol { width: 80px; }
+  .lb-row { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0.8rem; border-radius: 16px; border: 1px solid var(--border-soft); background: var(--bg-card-2); margin-top: 0.6rem; }
+  .lb-row.top { border: 2px solid #f5b301; }
+  .lb-row b { width: 28px; text-align: center; font-size: 1.2rem; }
+  .lb-row svg { width: 48px; height: 48px; flex: none; }
+  .lb-row strong { flex: 1; }
+</style>
+<script>
+(() => {
+  const nav = document.getElementById('app-nav'), help = document.getElementById('help-bottom');
+  if (!nav || !help) return;
+  nav.insertAdjacentHTML('beforeend', '<button type="button" class="nav-btn" data-tab="board">لوحة الصدارة</button>');
+  const avatar = girl => `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#dbeafe"/>${girl ? '<path d="M13 52V30C13 4 51 4 51 30v22z" fill="#5b2287"/>' : ''}<path d="M12 64c2-24 38-24 40 0z" fill="#3b4fc4"/><circle cx="32" cy="30" r="14" fill="#f2c29b"/><path d="${girl ? 'M18 28c2-18 26-18 28 0-10-1-17-5-20-9-1 5-4 8-8 9z' : 'M17 29C13 9 51 9 47 29c-3-9-8-8-15-9-7 1-12 0-15 9z'}" fill="${girl ? '#5b2287' : '#3a2415'}"/><circle cx="27" cy="31" r="1.8"/><circle cx="37" cy="31" r="1.8"/><path d="M27 37q5 4 10 0" fill="none" stroke="#222" stroke-width="1.8"/><path d="M32 5L54 14 32 23 10 14z" fill="#111a44"/><path d="M51 15v13" stroke="#f5b301" stroke-width="2.5"/></svg>`;
+  // أسماء تجريبية: [الاسم، النقاط، بنت]
+  const L = [['أواب', 980], ['إياد السبك', 945], ['سارة', 910, 1], ['محمد', 875], ['نورة', 850, 1], ['خالد', 820], ['ريم', 790, 1], ['عبدالله', 760], ['لمى', 735, 1], ['فيصل', 700]];
+  help.insertAdjacentHTML('beforebegin', `<div id="tab-board" class="app-tab" style="display:none"><div class="card"><h3>لوحة الصدارة</h3><p class="muted">أسماء ونقاط تجريبية، مو نتائج طلاب حقيقيين.</p>${L.map(([n, p, g], i) => `<div class="lb-row${i < 3 ? ' top' : ''}"><b>${i + 1}</b>${avatar(g)}<strong>${n}</strong><span>${p} نقطة</span></div>`).join('')}</div></div>`);
+  nav.querySelector('[data-tab="board"]').onclick = () => { switchAppTab('board'); scrollTo(0, 0); };
 })();
 </script>
 </body>
