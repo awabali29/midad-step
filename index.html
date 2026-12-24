@@ -770,6 +770,7 @@ async function finish() {
 clearInterval(timer); speechSynthesis.cancel();
 const details = NAMES.map((_, s) => bank.filter(q => q.s === s + 1).slice(0, SIZE[s]).map((q, i) => ({t: q.t, url: q.url, q: q.q, o: q.o, a: q.a, c: st.ans[s + '-' + i] ?? null})));
 details.forEach((qs, s) => qs.forEach(x => { if (x.c !== null && x.c !== x.a) window.noteMistake?.({ prompt: x.t && s > 1 ? x.t + '\n' + x.q : x.q, options: x.o, answer_index: x.a, chosen: x.c, say: s < 2 ? x.t : '', url: x.url, section: s < 2 ? 'listening' : s < 4 ? 'reading' : 'grammar' }, true); }));
+details.forEach((qs, s) => qs.forEach(x => { if (x.c !== null) window.midadStat?.(s < 2 ? 'listening' : s < 4 ? 'reading' : 'grammar', x.c === x.a); }));
 const all = details.flat(), total = all.length, score = all.filter(x => x.c === x.a).length;
 try { localStorage.removeItem(key()); } catch (e) {}
 sx.classList.add('res');
@@ -1217,6 +1218,8 @@ const res = await sb.auth.signInWithPassword({ email, password });
       const list = getFilteredQuestions();
       const q = list[bankIndex % list.length];
       window.noteMistake?.(q, idx !== correctIdx);
+      window.midadStat?.(q.section, idx === correctIdx);
+      window.midadSpot?.(true);
 document.getElementById('bank-explanation').textContent = `الشرح: ${q.explanation || ''}`;
 
       const key = `${q.section}:${q.prompt}`;
@@ -2308,26 +2311,42 @@ document.querySelectorAll('.social a').forEach(a => a.addEventListener('click', 
   const W = [['significant','مهم / كبير'],['increase','يزيد'],['require','يتطلب'],['benefit','فائدة'],['reduce','يقلل'],['evidence','دليل'],['approach','أسلوب / يقترب'],['ancient','قديم'],['purpose','غرض'],['obtain','يحصل على'],['prevent','يمنع'],['rapid','سريع'],['research','بحث'],['improve','يحسّن']];
   const word = () => W[Math.floor(Date.now() / 864e5) % W.length];
   const names = ['الاستماع', 'القراءة', 'القواعد'], values = ['Listening', 'Reading', 'Grammar'];
-  const weakest = () => {
-    const d = currentUser?.user_metadata?.placement?.done || [];
-    return d.length ? d.map((x, i) => [x.r / x.n, i]).sort((a, b) => a[0] - b[0])[0][1] : null;
+  const totals = () => {
+    const d = currentUser?.user_metadata?.placement?.done || [], st = read('midad_stats_', {});
+    return names.map((_, i) => ({ i, r: (d[i]?.r || 0) + (st[i]?.r || 0), n: (d[i]?.n || 0) + (st[i]?.n || 0) })).filter(x => x.n >= 3).sort((a, b) => a.r / a.n - b.r / b.n);
+  };
+  const weakest = () => totals()[0]?.i ?? null;
+  window.midadWeak = weakest;
+  window.midadStat = (section, ok) => {
+    const i = values.findIndex(v => v.toLowerCase() === String(section).toLowerCase());
+    if (i < 0) return;
+    const st = read('midad_stats_', {}), x = st[i] || { r: 0, n: 0 };
+    st[i] = { r: x.r + (ok ? 1 : 0), n: x.n + 1 }; write('midad_stats_', st);
   };
   const paint = () => {
-    const last = read('midad_last_', 'bank');
-    $('go-text').textContent = `آخر قسم: ${TABS[last] || TABS.bank}`;
+    const spot = read('midad_spot_', null);
+    $('go-text').textContent = spot ? `التجميعات: ${names[values.indexOf(spot.sec)] || 'كل الأقسام'}، سؤال ${spot.i + 1}` : 'ابدأ أول سؤال في التجميعات.';
     const g = read('midad_goal_', {}), n = g.day === today() ? g.n : 0;
     $('goal-ring').textContent = `${Math.min(n, 20)}/20`;
     $('goal-ring').style.setProperty('--pct', `${Math.min(100, n * 5)}%`);
     $('goal-text').textContent = n >= 20 ? 'كفو، خلصت هدف اليوم!' : 'حل 20 سؤال من البنوك.';
     const w = weakest();
-    $('weak-text').textContent = w === null ? 'حدد مستواك عشان نعرف قسمك الأضعف.' : names[w];
+    const t = totals()[0];
+    $('weak-text').textContent = w === null ? 'حدد مستواك أو حل كم سؤال عشان نعرف قسمك الأضعف.' : `${names[w]} — ${Math.round(t.r / t.n * 100)}% صح`;
     $('weak-btn').textContent = w === null ? 'حدد مستواك' : 'تدرّب عليه الحين';
     $('word-en').textContent = word()[0]; $('word-ar').textContent = word()[1];
     const miss = (read('midad_mist_', []) || []).length;
     $('miss-text').textContent = miss ? `عندك ${miss} في مجلد الأخطاء.` : 'ما عندك أخطاء للحين.';
     $('miss-btn').disabled = !miss;
   };
-  $('go-btn').onclick = () => open(read('midad_last_', 'bank'));
+  $('go-btn').onclick = () => {
+    const spot = read('midad_spot_', null);
+    if (spot) { $('filter-section').value = spot.sec; bankIndex = spot.i + (spot.done ? 1 : 0); renderBankQuestion(); }
+    open('bank');
+  };
+  window.midadSpot = done => write('midad_spot_', { sec: $('filter-section').value, i: bankIndex, done: !!done });
+  const draw = renderBankQuestion;
+  renderBankQuestion = (...a) => { draw(...a); if ($('bk-old')?.offsetParent) window.midadSpot(false); };
   $('weak-btn').onclick = () => {
     const w = weakest();
     if (w === null) return $('pt-open')?.click();
@@ -2403,7 +2422,7 @@ const hello=()=>{if(!app.classList.contains('active'))return;
   let miss=0;try{miss=(JSON.parse(localStorage.getItem('midad_mist_'+currentUser.id))||[]).length}catch(e){}
   const end=activeSubscription?.expires_at,days=end?Math.ceil((new Date(end)-Date.now())/864e5):null;
   const right=done.reduce((t,x)=>t+x.r,0),total=done.reduce((t,x)=>t+x.n,0),pct=total?right/total*100:0;
-  const weak=done.length?done.map((x,i)=>[x.r/x.n,i]).sort((a,b)=>a[0]-b[0])[0][1]:null;
+  const weak=window.midadWeak?.()??(done.length?done.map((x,i)=>[x.r/x.n,i]).sort((a,b)=>a[0]-b[0])[0][1]:null);
   const lv=pct<50?'مبتدئ':pct<75?'متوسط':'متقدم';
   let msg,first;
   if(done.length<3){msg=done.length?'باقي لك جزء من تحديد المستوى، نكمله؟':'أقترح نبدأ بتحديد مستواك عشان أرتب لك المذاكرة.';first=[done.length?'كمّل التحديد':'نحدد مستواك',level]}
@@ -2472,7 +2491,7 @@ const box=document.createElement('div');box.id='bk-view';box.dir='rtl';box.setAt
 box.innerHTML='<div id="bk-bar"><button type="button" id="bk-x">✕ إغلاق</button><b></b><button type="button" id="bk-save">⬇ تحميل</button></div><div id="bk-pages"></div>';
 document.body.append(box);
 const pages=$('bk-pages'),cache={};
-const fetchBook=async n=>{const uid=currentUser?.id,k=uid+n;if(!cache[k]){const {data,error}=await sb.storage.from('books').download(n+'.pdf');if(error)throw error;cache[k]=data}return cache[k]};
+const fetchBook=async n=>{const uid=currentUser?.id,k=uid+n;if(!cache[k]){const {data,error}=await sb.storage.from('books').download({reading:'STEP Reading - Midad.pdf',grammar:'STEP_Grammar_MIDAD.pdf',listening:'STEP_Listening_MIDAD.pdf'}[n]);if(error)throw error;cache[k]=data}return cache[k]};
 const bytes=async n=>new Uint8Array(await (await fetchBook(n)).arrayBuffer());
 const DENIED='تعذر تحميل الكتاب. الكتب للمشتركين فقط، تأكد إنك مسجل دخول واشتراكك فعّال.';
 const save=async(n,name)=>{let file;try{file=await fetchBook(n)}catch(e){return alert(DENIED)}const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='مداد - '+name+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
@@ -2507,6 +2526,13 @@ async function open(n,name){
 $('bk-x').onclick=close;$('bk-save').onclick=()=>save(...current);
 tab.querySelectorAll('.bk-book').forEach(c=>{const {book,name}=c.dataset;c.querySelectorAll('.bk-open').forEach(b=>b.onclick=()=>open(book,name));c.querySelector('.bk-dl').onclick=()=>save(book,name)});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();</script>
+<script>(()=>{
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const app=document.getElementById('app-view'),base=showView;
+const top=()=>{switchAppTab('dashboard');scrollTo(0,0);setTimeout(()=>scrollTo(0,0),350)};
+showView=id=>{const fresh=id==='app-view'&&!app.classList.contains('active');base(id);if(fresh)top()};
+if(app.classList.contains('active'))top();
 })();</script>
 </body>
 </html>
